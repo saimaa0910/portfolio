@@ -81,9 +81,10 @@ export function Hero({ onNavigate, onOpenChat, theme }: HeroProps) {
   const scene4Reveal = useInView(0.2);
 
   useEffect(() => {
+    const base = import.meta.env.BASE_URL;
     const altPaths = isLight
-      ? ['/images/arch-dark.jpg', '/images/arch-dark-2.jpg']
-      : ['/images/arch-light.jpg', '/images/arch-light-2.jpg'];
+      ? [`${base}images/arch-dark.jpg`, `${base}images/arch-dark-2.jpg`]
+      : [`${base}images/arch-light.jpg`, `${base}images/arch-light-2.jpg`];
     for (const src of altPaths) {
       const img = new Image();
       img.src = src;
@@ -189,7 +190,7 @@ export function Hero({ onNavigate, onOpenChat, theme }: HeroProps) {
         className="relative flex min-h-screen w-full flex-col justify-end overflow-hidden"
       >
         <img
-          src={isLight ? '/images/arch-light.jpg' : '/images/arch-dark.jpg'}
+          src={`${import.meta.env.BASE_URL}images/${isLight ? 'arch-light.jpg' : 'arch-dark.jpg'}`}
           alt={
             isLight
               ? 'Minimalist white and brushed aluminum modern architecture'
@@ -279,7 +280,7 @@ export function Hero({ onNavigate, onOpenChat, theme }: HeroProps) {
         className="relative flex min-h-screen w-full flex-col justify-end overflow-hidden border-t border-black/10 dark:border-[#F0F0FA]/10"
       >
         <img
-          src={isLight ? '/images/arch-light-2.jpg' : '/images/arch-dark-2.jpg'}
+          src={`${import.meta.env.BASE_URL}images/${isLight ? 'arch-light-2.jpg' : 'arch-dark-2.jpg'}`}
           alt={
             isLight
               ? 'Minimalist sunlit concrete gallery architecture'
