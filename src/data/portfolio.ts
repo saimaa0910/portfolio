@@ -99,8 +99,8 @@ export const PROFILE = {
   linkedin: 'https://www.linkedin.com/in/sai-mukhesh-maamidala-62ba39250',
   github: 'https://github.com/sai200-coder',
   resumeUrl: 'https://drive.google.com/file/d/1L7xL59tFaSF2ZFQNB8axcEUyN-JXbhQP/view?usp=sharing',
-  siteUrl: 'https://saimaa0910.github.io/site/',
-  siteRepoUrl: 'https://github.com/saimaa0910/site',
+  siteUrl: 'https://saimaa0910.github.io/portfolio/',
+  siteRepoUrl: 'https://github.com/saimaa0910/portfolio',
   homeBrief:
     'Architecting fault-tolerant data platforms, full-stack web applications, and automated governance workflows—available for enterprise roles and freelance engagements.',
 };
@@ -661,8 +661,8 @@ export const PROJECTS: ProjectCaseStudy[] = [
     clientDomain: 'Full-Stack Web · React + TypeScript',
     summary:
       'High-contrast Light/Dark portfolio web application engineered with React 19, TypeScript, Tailwind CSS v4, custom client-side NLP assistant (fuzzy matching, stemming, word-streaming UI), Google Forms integration, and GitHub Actions CI/CD.',
-    repoUrl: 'https://github.com/saimaa0910/site',
-    liveUrl: 'https://saimaa0910.github.io/site/',
+    repoUrl: 'https://github.com/saimaa0910/portfolio',
+    liveUrl: 'https://saimaa0910.github.io/portfolio/',
     metrics: [
       { label: 'Frontend', value: 'React 19 + TS' },
       { label: 'Styling', value: 'Tailwind CSS v4' },
@@ -692,7 +692,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
         tools: ['React 19', 'TypeScript', 'Tailwind CSS v4'],
         details: [
           'Implements hash-routed tabs, dynamic document titles, scroll-triggered reveals, and accessible focus rings.',
-          'Supports dynamic subpath asset resolution for both root domains and GitHub Pages (/site/).',
+          'Supports dynamic subpath asset resolution for both root domains and GitHub Pages (/portfolio/).',
         ],
       },
       {

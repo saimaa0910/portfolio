@@ -6,9 +6,9 @@
     <script>
       (function () {
         var validTabs = ['home', 'skills', 'experience', 'projects', 'certifications', 'contact'];
-        var path = window.location.pathname.replace(/^\/site\/?/, '').replace(/\/$/, '').toLowerCase();
+        var path = window.location.pathname.replace(/^\/portfolio\/?/, '').replace(/\/$/, '').toLowerCase();
         var hash = validTabs.indexOf(path) !== -1 ? '#' + path : '';
-        window.location.replace('/site/' + hash);
+        window.location.replace('/portfolio/' + hash);
       })();
     </script>
   </head>

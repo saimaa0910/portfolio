@@ -41,7 +41,7 @@ jobs:
 
       - name: Build production bundle
         env:
-          VITE_BASE_PATH: /site/
+          VITE_BASE_PATH: /portfolio/
           VITE_GOOGLE_FORM_URL: ${{ vars.VITE_GOOGLE_FORM_URL }}
           VITE_GOOGLE_FORM_ENTRY_NAME: ${{ vars.VITE_GOOGLE_FORM_ENTRY_NAME }}
           VITE_GOOGLE_FORM_ENTRY_EMAIL: ${{ vars.VITE_GOOGLE_FORM_ENTRY_EMAIL }}

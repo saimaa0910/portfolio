@@ -12,7 +12,8 @@ describe('portfolio data integrity', () => {
   it('exposes valid profile and Google Drive resume URL', () => {
     expect(PROFILE.name).toBe('Sai Mukhesh Maamidala');
     expect(PROFILE.resumeUrl).toMatch(/^https:\/\/drive\.google\.com\//);
-    expect(PROFILE.siteRepoUrl).toBe('https://github.com/saimaa0910/site');
+    expect(PROFILE.siteUrl).toBe('https://saimaa0910.github.io/portfolio/');
+    expect(PROFILE.siteRepoUrl).toBe('https://github.com/saimaa0910/portfolio');
   });
 
   it('contains all five case studies across both categories without confidential client names', () => {
