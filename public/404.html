@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting — Sai Mukhesh Maamidala</title>
+    <script>
+      (function () {
+        var validTabs = ['home', 'skills', 'experience', 'projects', 'certifications', 'contact'];
+        var path = window.location.pathname.replace(/^\/site\/?/, '').replace(/\/$/, '').toLowerCase();
+        var hash = validTabs.indexOf(path) !== -1 ? '#' + path : '';
+        window.location.replace('/site/' + hash);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

@@ -1,6 +1,12 @@
-import { ArrowRight, CheckCircle2, Github } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ExternalLink, Github } from 'lucide-react';
 import { useState } from 'react';
-import { PROFILE, PROJECTS, type ProjectCaseStudy, type TabId } from '../data/portfolio';
+import {
+  PROFILE,
+  PROJECTS,
+  type ProjectCaseStudy,
+  type ProjectCategory,
+  type TabId,
+} from '../data/portfolio';
 
 type ProjectTab = 'architecture' | 'details' | 'comparison';
 
@@ -257,43 +263,112 @@ function ProjectCard({
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('contact', 'Freelance Project Inquiry')}
-            className="spacex-pill-sm group w-fit shrink-0"
-          >
-            <span>DISCUSS SIMILAR ARCHITECTURE</span>
-            <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="spacex-pill-sm w-fit shrink-0"
+              >
+                <span>LIVE SITE</span>
+                <ExternalLink className="h-3 w-3 opacity-70" />
+              </a>
+            )}
+            {project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="spacex-pill-sm w-fit shrink-0"
+              >
+                <Github className="h-3 w-3" />
+                <span>SOURCE REPO</span>
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() =>
+                onNavigate(
+                  'contact',
+                  project.category === 'full-stack'
+                    ? 'Full-Stack Development'
+                    : 'Freelance Project Inquiry'
+                )
+              }
+              className="spacex-pill-sm group w-fit shrink-0"
+            >
+              <span>DISCUSS SIMILAR ARCHITECTURE</span>
+              <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </button>
+          </div>
         </div>
       </div>
     </article>
   );
 }
 
+type CategoryFilter = 'all' | ProjectCategory;
+
 export function ProjectsSection({
   onNavigate,
 }: {
   onNavigate: (tab: TabId, inquirySubject?: string) => void;
 }) {
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
+
+  const dataEngCount = PROJECTS.filter((p) => p.category === 'data-engineering').length;
+  const fullStackCount = PROJECTS.filter((p) => p.category === 'full-stack').length;
+  const visibleProjects =
+    categoryFilter === 'all'
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.category === categoryFilter);
+
+  const categoryTabs: { id: CategoryFilter; label: string; count: number }[] = [
+    { id: 'all', label: 'ALL', count: PROJECTS.length },
+    { id: 'data-engineering', label: 'DATA ENGINEERING', count: dataEngCount },
+    { id: 'full-stack', label: 'FULL-STACK & AI', count: fullStackCount },
+  ];
+
   return (
     <section id="projects" className="py-14 sm:py-20">
       <div className="mx-auto max-w-[1400px] px-6 sm:px-10 lg:px-14">
         <div className="animate-rise-in border-b border-black/15 pb-10 dark:border-[#F0F0FA]/15">
           <p className="text-xs font-medium uppercase tracking-[0.2em] opacity-60">
-            CASE STUDIES &middot; {PROJECTS.length} PRODUCTION PLATFORMS
+            CASE STUDIES &middot; {PROJECTS.length} PRODUCTION PLATFORMS &amp; BUILDS
           </p>
           <h1 className="mt-2 font-display text-4xl font-bold uppercase tracking-[0.04em] sm:text-5xl">
-            FEATURED DATA PLATFORMS
+            FEATURED PLATFORMS &amp; CASE STUDIES
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed opacity-70 sm:text-base">
-            Production Lakehouse modernization and enterprise governance upgrades built with
-            Databricks, Lakeflow Declarative Pipelines, DQX, UCX, and Unity Catalog.
+            Enterprise Lakehouse platforms, automated Snowflake &amp; IBM DataStage migration
+            accelerators, Unity Catalog governance upgrades, and full-stack web applications.
           </p>
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            {categoryTabs.map((tab) => {
+              const isActive = categoryFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setCategoryFilter(tab.id)}
+                  className={`rounded-full border px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] transition-all ${
+                    isActive
+                      ? 'border-black bg-black text-white dark:border-[#F0F0FA] dark:bg-[#F0F0FA] dark:text-black'
+                      : 'border-black/25 opacity-70 hover:opacity-100 dark:border-[#F0F0FA]/30'
+                  }`}
+                >
+                  {tab.label} ({tab.count})
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="mt-10 space-y-8">
-          {PROJECTS.map((project, index) => (
+          {visibleProjects.map((project, index) => (
             <ProjectCard
               key={project.id}
               project={project}

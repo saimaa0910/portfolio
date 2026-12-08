@@ -47,12 +47,17 @@ export interface PipelineNode {
   details: string[];
 }
 
+export type ProjectCategory = 'data-engineering' | 'full-stack';
+
 export interface ProjectCaseStudy {
   id: string;
+  category: ProjectCategory;
   badge: string;
   title: string;
   clientDomain: string;
   summary: string;
+  repoUrl?: string;
+  liveUrl?: string;
   metrics: { label: string; value: string }[];
   bullets: string[];
   stack: string[];
@@ -93,9 +98,36 @@ export const PROFILE = {
   phoneHref: 'tel:+916304313229',
   linkedin: 'https://www.linkedin.com/in/sai-mukhesh-maamidala-62ba39250',
   github: 'https://github.com/sai200-coder',
+  resumeUrl: 'https://drive.google.com/file/d/1L7xL59tFaSF2ZFQNB8axcEUyN-JXbhQP/view?usp=sharing',
+  siteUrl: 'https://saimaa0910.github.io/site/',
+  siteRepoUrl: 'https://github.com/saimaa0910/site',
   homeBrief:
     'Architecting fault-tolerant data platforms, full-stack web applications, and automated governance workflows—available for enterprise roles and freelance engagements.',
 };
+
+/**
+ * Google Form direct submission configuration for Contact inquiries.
+ * Run scripts/create-contact-google-form.gs in Google Apps Script (script.google.com)
+ * to generate your Form and copy its formResponse URL + entry IDs here.
+ */
+export const GOOGLE_FORM_CONFIG = {
+  formActionUrl: import.meta.env.VITE_GOOGLE_FORM_URL || '',
+  entries: {
+    name: import.meta.env.VITE_GOOGLE_FORM_ENTRY_NAME || '',
+    email: import.meta.env.VITE_GOOGLE_FORM_ENTRY_EMAIL || '',
+    subject: import.meta.env.VITE_GOOGLE_FORM_ENTRY_SUBJECT || '',
+    message: import.meta.env.VITE_GOOGLE_FORM_ENTRY_MESSAGE || '',
+  },
+};
+
+export const isGoogleFormConfigured = (): boolean =>
+  Boolean(
+    GOOGLE_FORM_CONFIG.formActionUrl &&
+      GOOGLE_FORM_CONFIG.entries.name &&
+      GOOGLE_FORM_CONFIG.entries.email &&
+      GOOGLE_FORM_CONFIG.entries.subject &&
+      GOOGLE_FORM_CONFIG.entries.message
+  );
 
 export const FREELANCE_SERVICES = [
   {
@@ -295,7 +327,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     period: 'May 2025 – Present',
     current: true,
     summary:
-      'Building production Databricks lakehouse pipelines, leading Hive-to-Unity Catalog governance upgrades, and delivering BI-ready curated Delta datasets.',
+      'Building production Databricks lakehouse pipelines, leading Hive-to-Unity Catalog governance upgrades, developing migration accelerators, and delivering BI-ready curated Delta datasets.',
     highlights: [
       {
         area: 'Scalable Ingestion & Incremental ETL',
@@ -349,6 +381,7 @@ export const EXPERIENCE: ExperienceItem[] = [
 export const PROJECTS: ProjectCaseStudy[] = [
   {
     id: 'tmnsa',
+    category: 'data-engineering',
     badge: 'Flagship Lakehouse Project',
     title: 'TMNSA – Insurance Policy Data Platform Modernization',
     clientDomain: 'Insurance · 4 Product Lines',
@@ -413,80 +446,274 @@ export const PROJECTS: ProjectCaseStudy[] = [
     ],
   },
   {
-    id: 'medtech-uc',
-    badge: 'Enterprise Governance Migration',
-    title: 'Unity Catalog Migration – MedTech Project',
-    clientDomain: 'MedTech · Platform Governance',
+    id: 'kmati-accelerator',
+    category: 'data-engineering',
+    badge: 'Migration Framework',
+    title: 'KMATI Accelerator – Snowflake to Databricks Migration',
+    clientDomain: 'Lakehouse Modernization · Framework',
     summary:
-      'End-to-end catalog and security modernization migrating legacy Hive Metastore assets and DBFS mounts to centralized Databricks Unity Catalog governance using UCX automation.',
+      'Unified YAML-driven SQL modernization framework automating Snowflake-to-Databricks extraction, complexity analysis, rule + LLM SQL/stored-procedure conversion, notebook deployment, and PySpark reconciliation.',
     metrics: [
-      { label: 'Automation', value: 'Databricks UCX' },
-      { label: 'Access Model', value: 'Account ACLs' },
-      { label: 'Storage Security', value: 'External Locations' },
+      { label: 'Workflow', value: '6 Automated Stages' },
+      { label: 'Transpiler', value: 'Rule + LLM SQL' },
+      { label: 'Reconciliation', value: 'PySpark Package' },
+      { label: 'Config', value: 'YAML-Driven' },
+    ],
+    bullets: [
+      'Built unified YAML-driven extraction and analysis flows covering Snowflake DDL, DML, views, UDFs, and SQL/JavaScript stored procedures.',
+      'Combined deterministic rule-based SQL dialect translation (e.g., NUMBER/VARCHAR mapping to Delta) with configurable LLM-assisted conversion for complex procedural logic.',
+      'Generated Databricks-compatible notebooks with USE CATALOG / USE SCHEMA headers and automated workspace upload and job creation.',
+      'Implemented the kmati_reconciliation PySpark package using Databricks Secret Scopes, Snowflake Spark Connector, and Unity Catalog.',
+      'Validated migrated Delta targets across schema_validation, row_recon, and NULL-safe hash data_quality checks persisted into Unity Catalog Delta tables.',
+    ],
+    stack: [
+      'Snowflake',
+      'Databricks',
+      'PySpark',
+      'Unity Catalog',
+      'Lakebridge / LLM Transpiler',
+      'Databricks CLI',
+      'Snowflake Spark Connector',
+      'YAML Configs',
+      'Python',
+    ],
+    architectureStages: [
+      {
+        stage: '01 · EXTRACT & ANALYZE',
+        title: 'Inventory & Complexity Scoring',
+        subtitle: 'DDL, UDFs, SQL/JS stored procedures & Excel reports',
+        tools: ['Extractor', 'Analyzer', 'config.yaml'],
+        details: [
+          'Extracts table DDLs, view definitions, user-defined functions, stored procedures, and INSERT payloads.',
+          'Scans artifacts to classify complexity, non-portable syntax, and LLM conversion candidates.',
+        ],
+      },
+      {
+        stage: '02 · CONVERT & DEPLOY',
+        title: 'Hybrid Rule + LLM Transpilation',
+        subtitle: 'Databricks SQL & Python notebook generation',
+        tools: ['Rule Converter', 'LLM Transpiler', 'Databricks CLI'],
+        details: [
+          'Maps Snowflake SQL constructs to Spark SQL / Delta formats and converts complex procedural logic via configurable prompts.',
+          'Generates structured notebooks with catalog/schema context and deploys Databricks jobs automatically.',
+        ],
+      },
+      {
+        stage: '03 · RECONCILIATION',
+        title: 'kmati_reconciliation Validation',
+        subtitle: 'Schema, row-count & NULL-safe hash data quality',
+        tools: ['PySpark', 'Secret Scopes', 'Unity Catalog Delta'],
+        details: [
+          'Compares Snowflake and Databricks Delta tables on column types/nullability, row counts, and full-outer hash equality.',
+          'Persists auditable validation logs into Unity Catalog Delta reconciliation tables.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'datastage-migration',
+    category: 'data-engineering',
+    badge: 'ETL Modernization',
+    title: 'IBM DataStage to Databricks Migration & Validation',
+    clientDomain: 'Finance · Enterprise ETL',
+    summary:
+      'Migrated legacy IBM DataStage SQL workflows and job sequences into modular Spark SQL files with Python driver orchestration, threshold-based xxhash64 validation, and Azure DevOps CI/CD deployment.',
+    metrics: [
+      { label: 'Orchestration', value: 'Python + Widgets' },
+      { label: 'Checksum Engine', value: 'xxhash64 Diff' },
+      { label: 'CI/CD Pipeline', value: 'Azure DevOps + DABs' },
+      { label: 'Recovery', value: 'Delta Time Travel' },
+    ],
+    bullets: [
+      'Converted DataStage SQL transformations and job sequences into modular step-by-step Spark SQL files orchestrated by parameterized Python driver scripts.',
+      'Standardized dialect conversions (NVL -> COALESCE, DECODE -> CASE WHEN, SYSDATE -> current_date(), ROWNUM/TOP, explicit CASTs, and MERGE upserts).',
+      'Engineered a YAML-configured validation framework comparing row counts, schemas, duplicate keys (0 allowed), null counts, numeric sums (0.01% threshold), and xxhash64 row checksums with PASS/WARN/FAIL gates.',
+      'Automated Dev, Test, and Production promotion via Databricks Asset Bundles (databricks.yml) and Azure DevOps pipelines with sqlfluff linting, pytest unit tests, Key Vault secrets, and Delta time-travel rollback.',
+    ],
+    stack: [
+      'IBM DataStage',
+      'Spark SQL',
+      'Databricks',
+      'PySpark',
+      'Databricks Asset Bundles',
+      'Azure DevOps',
+      'sqlfluff',
+      'pytest',
+      'Unity Catalog',
+    ],
+    architectureStages: [
+      {
+        stage: '01 · SQL CONVERSION',
+        title: 'Modular Spark SQL & Drivers',
+        subtitle: 'Replacing DataStage sequences with versioned .sql steps',
+        tools: ['Spark SQL', 'Python Driver', 'dbutils.widgets'],
+        details: [
+          'Breaks legacy sequences into parameterized stage, transform, and MERGE load SQL files.',
+          'Logs every step execution duration and failure state into a centralized run_log Delta table.',
+        ],
+      },
+      {
+        stage: '02 · TEST FRAMEWORK',
+        title: 'Threshold & xxhash64 Validation',
+        subtitle: 'PASS / WARN / FAIL promotion gates',
+        tools: ['xxhash64', 'YAML Thresholds', 'Baseline Snapshots'],
+        details: [
+          'Verifies row counts, strict schema parity, zero duplicate business keys, and 0.01% numeric aggregate tolerance.',
+          'Executes full-outer xxhash64 row checksum comparisons excluding audit timestamps before sign-off.',
+        ],
+      },
+      {
+        stage: '03 · CI/CD RELEASE',
+        title: 'Azure DevOps & DABs Promotion',
+        subtitle: 'Linted, tested & reversible across Dev/Test/Prod',
+        tools: ['databricks.yml', 'Azure DevOps', 'sqlfluff / pytest'],
+        details: [
+          'Runs sqlfluff Spark SQL linting and pytest framework checks on feature branch PRs.',
+          'Promotes identical immutable bundle artifacts through Dev, Test, and approval-gated Prod with Delta rollback.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'medtech-uc',
+    category: 'data-engineering',
+    badge: 'Enterprise Governance Playbook',
+    title: 'Unity Catalog Migration – Healthcare & MedTech',
+    clientDomain: 'Healthcare & MedTech · Governance',
+    summary:
+      'Modular 4-phase enterprise migration moving Hive Metastore tables, views, DBFS mounts, notebooks, and job clusters into centralized Databricks Unity Catalog governance using UCX and Databricks Asset Bundles.',
+    metrics: [
+      { label: 'Automation', value: '4-Module UCX' },
+      { label: 'Access Model', value: 'Account ACLs & SPNs' },
+      { label: 'Code Updates', value: '3-Level Namespace' },
       { label: 'Rollout Strategy', value: 'Phased Cutover' },
     ],
     bullets: [
-      'Migrated Hive Metastore tables and views to Databricks Unity Catalog, establishing centralized metadata and fine-grained access control.',
-      'Used Databricks UCX to inventory legacy assets, map dependencies, and automate catalog migration steps.',
-      'Configured account-level groups, ACLs, and external locations to replace legacy mount-based access patterns.',
-      'Supported phased environment cutover and end-to-end data integrity validation across workloads.',
-      'Documented migration procedures, governance changes, and operational runbooks for ongoing platform operations.',
+      'Executed Module 1 workspace assessment using Databricks UCX and automated discovery scripts (UC1a–UC1e) to inventory HMS schemas, mounts, init scripts, and non-UC clusters.',
+      'Migrated tables, views, and table ACLs (Module 2: UC2a–UC2d) using CTAS, external DDL, SYNC TABLE, and SHOW GRANTS -> GRANT conversions while configuring account-level groups and external locations.',
+      'Automated notebook/repo scanning and 3-level namespace updates (database.table -> catalog.schema.table) plus mount-to-Volume migrations across Python and SQL workflows (Module 3).',
+      'Upgraded workflow job clusters (DBR 13.3+ / UC security modes) and external Azure Data Factory & Power BI three-tier integrations with phased cutover validation and rollback runbooks (Module 4).',
     ],
     stack: [
       'Databricks Unity Catalog',
       'Databricks UCX',
+      'Databricks Asset Bundles',
       'Hive Metastore',
-      'External Locations',
-      'Account-Level Groups & ACLs',
-      'Delta Lake',
-      'Data Governance',
+      'External Locations & Volumes',
+      'Account Groups & ACLs',
+      'Azure Data Factory',
+      'Power BI',
     ],
     architectureStages: [
       {
-        stage: '01 · DISCOVERY',
-        title: 'UCX Asset Inventory',
-        subtitle: 'Automated scan of legacy Hive Metastore objects',
-        tools: ['Databricks UCX', 'Dependency Mapping'],
+        stage: '01 · MODULE 1: ASSESS',
+        title: 'UCX Discovery & Mapping',
+        subtitle: 'Inventorying schemas, mounts & cluster compatibility',
+        tools: ['Databricks UCX', 'workspace_mapping.csv', 'UC1a–UC1e'],
         details: [
-          'Cataloged legacy tables, views, DBFS mounts, and workspace-scoped permissions.',
-          'Identified upgrade blockers and prioritized workloads for phased cutover.',
+          'Cataloged legacy tables, views, DBFS init scripts, external locations, and overlapping schema paths.',
+          'Mapped target 3-level catalog/schema definitions and Service Principal ownership before cutover.',
         ],
       },
       {
-        stage: '02 · SECURITY MODEL',
-        title: 'Account-Level Governance',
-        subtitle: 'Replacing workspace mounts with governed access',
-        tools: ['Account Groups', 'Unity Catalog ACLs', 'External Locations'],
+        stage: '02 · MODULE 2: DATA & ACLS',
+        title: 'Tables, Views & TACL Migration',
+        subtitle: 'CTAS, SYNC TABLE & account-level permissions',
+        tools: ['UC2a–UC2d', 'Account ACLs', 'External Locations'],
         details: [
-          'Provisioned cloud storage credentials and external locations to eliminate brittle mount points.',
-          'Applied least-privilege table and schema grants via centralized account-level groups.',
+          'Migrated DBFS/ADLS tables and inter-dependent views while translating Hive GRANTS to Unity Catalog ACLs.',
+          'Ran object and row reconciliation checks prior to production cutover.',
         ],
       },
       {
-        stage: '03 · CUTOVER & DOCS',
-        title: 'Phased Validation & Runbooks',
-        subtitle: 'Zero-surprise transition with documented operations',
-        tools: ['Integrity Validation', 'Operational Runbooks'],
+        stage: '03 · MODULES 3–4: CODE & JOBS',
+        title: '3-Tier Code, Clusters & BI Cutover',
+        subtitle: 'Automated repo updates & ADF/Power BI integration',
+        tools: ['UC3a–UC3d', 'UC4a–UC4e', 'Power BI / ADF'],
         details: [
-          'Verified row counts, schema parity, and query permissions during phased production cutover.',
-          'Delivered standardized migration guides and governance playbooks for engineering teams.',
+          'Converted 2-level table references and DBFS mounts to 3-level namespaces and Unity Catalog Volumes.',
+          'Upgraded job clusters to UC-compatible runtimes and updated Power BI & Azure Data Factory queries.',
         ],
       },
     ],
     governanceComparison: {
       beforeTitle: 'Legacy Hive Metastore',
       beforeItems: [
-        'Workspace-isolated metadata & fragmented permissions',
-        'DBFS mount-based storage credentials shared across clusters',
+        'Workspace-isolated 2-level metadata & fragmented permissions',
+        'DBFS mount-based storage credentials and legacy init scripts',
         'Manual catalog tracking and inconsistent audit boundaries',
       ],
       afterTitle: 'Databricks Unity Catalog',
       afterItems: [
-        'Centralized 3-level namespace (catalog.schema.table) across workspaces',
-        'Storage Credentials & External Locations with fine-grained ACLs',
-        'Account-level group RBAC + UCX-verified lineage & cutover parity',
+        'Centralized 3-level namespace (catalog.schema.table) & UC Volumes',
+        'Storage Credentials & External Locations with Service Principal RBAC',
+        'Account-level group ACLs, lineage tracking & UCX-verified cutover parity',
       ],
     },
+  },
+  {
+    id: 'portfolio-ai-platform',
+    category: 'full-stack',
+    badge: 'Full-Stack Web & NLP',
+    title: 'Developer Portfolio Platform & Client-Side NLP Assistant',
+    clientDomain: 'Full-Stack Web · React + TypeScript',
+    summary:
+      'High-contrast Light/Dark portfolio web application engineered with React 19, TypeScript, Tailwind CSS v4, custom client-side NLP assistant (fuzzy matching, stemming, word-streaming UI), Google Forms integration, and GitHub Actions CI/CD.',
+    repoUrl: 'https://github.com/saimaa0910/site',
+    liveUrl: 'https://saimaa0910.github.io/site/',
+    metrics: [
+      { label: 'Frontend', value: 'React 19 + TS' },
+      { label: 'Styling', value: 'Tailwind CSS v4' },
+      { label: 'AI Engine', value: 'Client NLP + Stream' },
+      { label: 'Deployment', value: 'GitHub Pages CI' },
+    ],
+    bullets: [
+      'Architected a modular SPA with React 19, strict TypeScript, hash-synchronized tab routing, Light/Dark theme persistence, scroll parallax, and IntersectionObserver scene choreography.',
+      'Built a zero-dependency client-side NLP assistant featuring stopword removal, alias expansion, suffix stemming, Levenshtein typo tolerance, multi-intent synthesis, and AST-safe word-by-word streaming.',
+      'Implemented searchable/filterable skill ledgers, interactive project stage diagrams, Google Forms POST inquiry storage with mailto fallback, and Vitest + ESLint + GitHub Actions Pages CI/CD.',
+    ],
+    stack: [
+      'React 19',
+      'TypeScript',
+      'Tailwind CSS v4',
+      'Vite',
+      'Client-Side NLP',
+      'Google Forms Integration',
+      'Vitest',
+      'GitHub Actions',
+    ],
+    architectureStages: [
+      {
+        stage: '01 · UI SYSTEM',
+        title: 'Responsive Light/Dark Design',
+        subtitle: 'React 19 + TypeScript + Tailwind v4',
+        tools: ['React 19', 'TypeScript', 'Tailwind CSS v4'],
+        details: [
+          'Implements hash-routed tabs, dynamic document titles, scroll-triggered reveals, and accessible focus rings.',
+          'Supports dynamic subpath asset resolution for both root domains and GitHub Pages (/site/).',
+        ],
+      },
+      {
+        stage: '02 · NLP ENGINE',
+        title: 'Client-Side Conversational AI',
+        subtitle: 'Fuzzy matching, stemming & AST token streaming',
+        tools: ['Levenshtein Fuzzy', 'Multi-Intent Scoring', 'AST Streamer'],
+        details: [
+          'Tokenizes natural questions, handles typos/synonyms, tracks topic context, and verifies listed vs unlisted skills.',
+          'Streams formatted bold/code spans cleanly word-by-word with interactive navigation actions.',
+        ],
+      },
+      {
+        stage: '03 · DELIVERY & CI',
+        title: 'Google Forms & Automated Pages CI',
+        subtitle: 'Zero-server deployment with automated checks',
+        tools: ['Google Forms POST', 'Vitest / ESLint', 'GitHub Actions'],
+        details: [
+          'Stores Contact tab submissions directly into Google Forms with instant email/clipboard fallback.',
+          'Runs ESLint, TypeScript checks, and Vitest unit tests automatically before deploying to GitHub Pages.',
+        ],
+      },
+    ],
   },
 ];
 

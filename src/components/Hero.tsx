@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronDown, ExternalLink, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PROFILE, type TabId } from '../data/portfolio';
 import { useInView } from '../hooks/useInView';
@@ -253,6 +253,16 @@ export function Hero({ onNavigate, onOpenChat, theme }: HeroProps) {
               <span>VIEW PROJECTS</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
             </button>
+
+            <a
+              href={PROFILE.resumeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="spacex-pill-sm group"
+            >
+              <span>VIEW RESUME</span>
+              <ExternalLink className="h-3 w-3 opacity-75 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
 
             <button
               type="button"

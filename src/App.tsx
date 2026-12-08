@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CertificationsSection } from './components/CertificationsSection';
 import { ContactSection } from './components/ContactSection';
 import { ExperienceSection } from './components/ExperienceSection';
@@ -9,7 +9,7 @@ import { Navbar } from './components/Navbar';
 import { PortfolioChatbot } from './components/PortfolioChatbot';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
-import { NAV_TABS, type TabId } from './data/portfolio';
+import { NAV_TABS, PROFILE, type TabId } from './data/portfolio';
 import { useTheme } from './hooks/useTheme';
 
 const VALID_TABS = new Set<TabId>(NAV_TABS.map((t) => t.id));
@@ -26,6 +26,7 @@ export function App() {
   const [chatOpen, setChatOpen] = useState(false);
   const [inquirySubject, setInquirySubject] = useState<string>('Freelance Project Inquiry');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -33,6 +34,23 @@ export function App() {
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    const tabMeta = NAV_TABS.find((t) => t.id === activeTab);
+    if (activeTab === 'home' || !tabMeta) {
+      document.title = `${PROFILE.name.toUpperCase()} — DATA ENGINEER & FULL-STACK DEVELOPER`;
+    } else {
+      document.title = `${tabMeta.label.toUpperCase()} — ${PROFILE.name.toUpperCase()}`;
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
   }, []);
 
   const handleSelectTab = useCallback((tab: TabId, nextInquirySubject?: string) => {
@@ -54,8 +72,14 @@ export function App() {
   const handleCopyToast = useCallback(async (value: string, label: string) => {
     try {
       await navigator.clipboard.writeText(value);
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
       setToastMessage(`${label} copied to clipboard`);
-      window.setTimeout(() => setToastMessage(null), 2400);
+      toastTimerRef.current = window.setTimeout(() => {
+        setToastMessage(null);
+        toastTimerRef.current = null;
+      }, 2400);
     } catch {
       // Clipboard API unavailable
     }

@@ -1,7 +1,9 @@
 import {
+  AlertCircle,
   Check,
   Copy,
   ExternalLink,
+  FileText,
   Github,
   Linkedin,
   Mail,
@@ -10,7 +12,12 @@ import {
   Send,
 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
-import { FREELANCE_SERVICES, PROFILE } from '../data/portfolio';
+import {
+  FREELANCE_SERVICES,
+  GOOGLE_FORM_CONFIG,
+  isGoogleFormConfigured,
+  PROFILE,
+} from '../data/portfolio';
 
 const SUBJECT_PRESETS = [
   'Freelance Project Inquiry',
@@ -26,8 +33,15 @@ interface ContactSectionProps {
 export function ContactSection({ initialSubject, onCopyToast }: ContactSectionProps) {
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | 'draft' | null>(null);
   const [senderName, setSenderName] = useState('');
+  const [senderEmail, setSenderEmail] = useState('');
   const [subject, setSubject] = useState(initialSubject || SUBJECT_PRESETS[0]);
   const [message, setMessage] = useState('');
+  const [submitState, setSubmitState] = useState<'idle' | 'submitting' | 'submitted' | 'fallback'>(
+    'idle'
+  );
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const googleFormReady = isGoogleFormConfigured();
 
   useEffect(() => {
     if (initialSubject) {
@@ -48,6 +62,7 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
   const buildMailtoHref = () => {
     const formattedBody = [
       senderName.trim() ? `From: ${senderName.trim()}` : '',
+      senderEmail.trim() ? `Reply Email: ${senderEmail.trim()}` : '',
       '',
       message.trim() ||
         'Hi Sai Mukhesh, I came across your portfolio and would like to discuss a project or engineering opportunity.',
@@ -60,9 +75,66 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
     )}&body=${encodeURIComponent(formattedBody)}`;
   };
 
-  const handleOpenEmailClient = (e: FormEvent) => {
-    e.preventDefault();
+  const handleOpenEmailClient = () => {
     window.location.href = buildMailtoHref();
+  };
+
+  const handleSubmitInquiry = async (e: FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+
+    const trimmedName = senderName.trim();
+    const trimmedEmail = senderEmail.trim();
+    const trimmedSubject = subject.trim() || 'Engineering Inquiry';
+    const trimmedMessage = message.trim();
+
+    if (!trimmedName) {
+      setFormError('Please enter your name before sending.');
+      return;
+    }
+
+    if (!trimmedEmail || !/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
+      setFormError('Please enter a valid reply email address.');
+      return;
+    }
+
+    if (!trimmedMessage) {
+      setFormError('Please write a brief message or project outline.');
+      return;
+    }
+
+    if (!googleFormReady) {
+      setSubmitState('fallback');
+      handleOpenEmailClient();
+      return;
+    }
+
+    setSubmitState('submitting');
+
+    try {
+      const formData = new FormData();
+      formData.append(GOOGLE_FORM_CONFIG.entries.name, trimmedName);
+      formData.append(GOOGLE_FORM_CONFIG.entries.email, trimmedEmail);
+      formData.append(GOOGLE_FORM_CONFIG.entries.subject, trimmedSubject);
+      formData.append(GOOGLE_FORM_CONFIG.entries.message, trimmedMessage);
+
+      // Google Forms formResponse does not return CORS headers; no-cors delivers the POST cleanly.
+      await fetch(GOOGLE_FORM_CONFIG.formActionUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: formData,
+      });
+
+      setSubmitState('submitted');
+      setSenderName('');
+      setSenderEmail('');
+      setMessage('');
+    } catch {
+      setSubmitState('idle');
+      setFormError(
+        'Could not reach Google Forms right now. Use "Open Email Client" or "Copy Draft" below.'
+      );
+    }
   };
 
   return (
@@ -188,6 +260,26 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
               </div>
             </div>
 
+            <a
+              href={PROFILE.resumeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="spacex-surface spacex-card-hover flex items-center justify-between gap-3 p-5 transition-colors hover:border-black dark:hover:border-[#F0F0FA]"
+            >
+              <div className="flex items-center gap-3">
+                <FileText className="h-4 w-4 shrink-0 opacity-70" />
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.16em] opacity-65">
+                    RESUME / CV
+                  </div>
+                  <div className="mt-0.5 font-mono text-sm font-medium">
+                    View Full Resume (Google Drive)
+                  </div>
+                </div>
+              </div>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-65" />
+            </a>
+
             <div className="grid grid-cols-2 gap-3 pt-2">
               <a
                 href={PROFILE.linkedin}
@@ -214,12 +306,13 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
 
           {/* Message Composer */}
           <div className="animate-rise-in lg:col-span-7" style={{ animationDelay: '180ms' }}>
-            <form onSubmit={handleOpenEmailClient} className="spacex-surface p-7 sm:p-9">
-              <div className="flex items-center justify-between">
+            <form onSubmit={handleSubmitInquiry} noValidate className="spacex-surface p-7 sm:p-9">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-mono text-[10px] uppercase tracking-[0.18em] opacity-65">
                   SEND A MESSAGE
                 </p>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] opacity-55">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] opacity-60">
+                  {googleFormReady ? 'GOOGLE FORM CONNECTED · ' : ''}
                   {message.trim().length > 0 ? `${message.trim().length} CHARS` : 'DRAFT READY'}
                 </span>
               </div>
@@ -228,8 +321,9 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
                 START A PROJECT OR CONVERSATION
               </h2>
               <p className="mt-1.5 text-xs opacity-70 sm:text-sm">
-                Select an inquiry type or write your message below to open in your email client or
-                copy to send to <span className="font-mono">{PROFILE.email}</span>.
+                {googleFormReady
+                  ? 'Submit directly below to log your inquiry, or open a draft in your email client.'
+                  : `Fill out the form below to prepare an email draft for ${PROFILE.email}, or connect a Google Form via scripts/create-contact-google-form.gs.`}
               </p>
 
               {/* Quick Inquiry Type Pills */}
@@ -262,7 +356,10 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
                     id="contact-name"
                     type="text"
                     value={senderName}
-                    onChange={(e) => setSenderName(e.target.value)}
+                    onChange={(e) => {
+                      setSenderName(e.target.value);
+                      if (submitState === 'submitted') setSubmitState('idle');
+                    }}
                     placeholder="Client / Recruiter / Hiring Manager"
                     className="ai-input-shell mt-1.5 w-full border border-black/20 bg-[#F7F7FA] px-3.5 py-2.5 font-mono text-xs placeholder:opacity-50 focus:border-black focus:outline-none dark:border-[#F0F0FA]/20 dark:bg-black dark:focus:border-[#F0F0FA]"
                   />
@@ -270,19 +367,39 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
 
                 <div>
                   <label
-                    htmlFor="contact-subject"
+                    htmlFor="contact-email"
                     className="block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] opacity-70"
                   >
-                    SUBJECT
+                    YOUR EMAIL
                   </label>
                   <input
-                    id="contact-subject"
-                    type="text"
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
+                    id="contact-email"
+                    type="email"
+                    value={senderEmail}
+                    onChange={(e) => {
+                      setSenderEmail(e.target.value);
+                      if (submitState === 'submitted') setSubmitState('idle');
+                    }}
+                    placeholder="name@company.com"
                     className="ai-input-shell mt-1.5 w-full border border-black/20 bg-[#F7F7FA] px-3.5 py-2.5 font-mono text-xs placeholder:opacity-50 focus:border-black focus:outline-none dark:border-[#F0F0FA]/20 dark:bg-black dark:focus:border-[#F0F0FA]"
                   />
                 </div>
+              </div>
+
+              <div className="mt-4">
+                <label
+                  htmlFor="contact-subject"
+                  className="block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] opacity-70"
+                >
+                  SUBJECT
+                </label>
+                <input
+                  id="contact-subject"
+                  type="text"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  className="ai-input-shell mt-1.5 w-full border border-black/20 bg-[#F7F7FA] px-3.5 py-2.5 font-mono text-xs placeholder:opacity-50 focus:border-black focus:outline-none dark:border-[#F0F0FA]/20 dark:bg-black dark:focus:border-[#F0F0FA]"
+                />
               </div>
 
               <div className="mt-4">
@@ -296,23 +413,79 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
                   id="contact-message"
                   rows={5}
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    if (submitState === 'submitted') setSubmitState('idle');
+                  }}
                   placeholder="Hi Sai Mukhesh, I'd like to discuss a freelance project / full-stack application / data engineering role..."
                   className="ai-input-shell mt-1.5 w-full border border-black/20 bg-[#F7F7FA] px-3.5 py-2.5 font-mono text-xs placeholder:opacity-50 focus:border-black focus:outline-none dark:border-[#F0F0FA]/20 dark:bg-black dark:focus:border-[#F0F0FA]"
                 />
               </div>
 
+              {formError && (
+                <div
+                  role="alert"
+                  className="mt-4 flex items-center gap-2 border border-black/30 bg-black/[0.04] px-3.5 py-2.5 font-mono text-[11px] dark:border-[#F0F0FA]/30 dark:bg-[#F0F0FA]/[0.06]"
+                >
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                  <span>{formError}</span>
+                </div>
+              )}
+
+              {submitState === 'submitted' && (
+                <div
+                  role="status"
+                  className="mt-4 flex items-center gap-2 border border-emerald-600/40 bg-emerald-500/10 px-3.5 py-2.5 font-mono text-[11px]"
+                >
+                  <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <span>
+                    Response received and submitted to Sai Mukhesh&apos;s Google Form tracker.
+                  </span>
+                </div>
+              )}
+
+              {submitState === 'fallback' && !googleFormReady && (
+                <div
+                  role="status"
+                  className="mt-4 border border-black/20 bg-black/[0.03] px-3.5 py-2.5 font-mono text-[11px] opacity-85 dark:border-[#F0F0FA]/20 dark:bg-[#F0F0FA]/[0.04]"
+                >
+                  Google Form endpoint not configured yet, so your default email client was opened
+                  with this draft. (Run <span className="font-semibold">scripts/create-contact-google-form.gs</span> to store directly in Google Forms.)
+                </div>
+              )}
+
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <button type="submit" className="spacex-pill-btn group">
+                <button
+                  type="submit"
+                  disabled={submitState === 'submitting'}
+                  className="spacex-pill-btn group disabled:cursor-not-allowed disabled:opacity-60"
+                >
                   <Send className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  <span>OPEN EMAIL CLIENT</span>
+                  <span>
+                    {submitState === 'submitting'
+                      ? 'STORING INQUIRY...'
+                      : googleFormReady
+                        ? 'SEND INQUIRY'
+                        : 'SEND VIA EMAIL CLIENT'}
+                  </span>
                 </button>
+
+                {googleFormReady && (
+                  <button
+                    type="button"
+                    onClick={handleOpenEmailClient}
+                    className="spacex-pill-sm py-3"
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    <span>OPEN EMAIL CLIENT</span>
+                  </button>
+                )}
 
                 <button
                   type="button"
                   onClick={() =>
                     copyValue(
-                      `To: ${PROFILE.email}\nSubject: ${subject}\n\n${
+                      `To: ${PROFILE.email}\nFrom: ${senderName || 'Visitor'} (${senderEmail || 'no-reply'})\nSubject: ${subject}\n\n${
                         message ||
                         'Hi Sai Mukhesh, I would like to connect regarding a project or engineering opportunity.'
                       }`,

@@ -33,9 +33,20 @@ jobs:
       - name: Type check
         run: npm run lint
 
+      - name: Run ESLint
+        run: npm run lint:eslint
+
+      - name: Run unit tests
+        run: npm test
+
       - name: Build production bundle
         env:
           VITE_BASE_PATH: /site/
+          VITE_GOOGLE_FORM_URL: ${{ vars.VITE_GOOGLE_FORM_URL }}
+          VITE_GOOGLE_FORM_ENTRY_NAME: ${{ vars.VITE_GOOGLE_FORM_ENTRY_NAME }}
+          VITE_GOOGLE_FORM_ENTRY_EMAIL: ${{ vars.VITE_GOOGLE_FORM_ENTRY_EMAIL }}
+          VITE_GOOGLE_FORM_ENTRY_SUBJECT: ${{ vars.VITE_GOOGLE_FORM_ENTRY_SUBJECT }}
+          VITE_GOOGLE_FORM_ENTRY_MESSAGE: ${{ vars.VITE_GOOGLE_FORM_ENTRY_MESSAGE }}
         run: npm run build
 
       - name: Upload Pages artifact

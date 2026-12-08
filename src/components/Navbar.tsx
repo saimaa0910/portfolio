@@ -1,4 +1,4 @@
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { ExternalLink, Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NAV_TABS, PROFILE, type TabId } from '../data/portfolio';
 import type { Theme } from '../hooks/useTheme';
@@ -121,6 +121,16 @@ export function Navbar({ theme, onToggleTheme, activeTab, onSelectTab }: NavbarP
 
           {/* Utility Controls */}
           <div className="flex items-center gap-2.5">
+            <a
+              href={PROFILE.resumeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={`hidden items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors sm:inline-flex ${controlBtnTone}`}
+              title="Open Resume / CV (Google Drive)"
+            >
+              <span>RESUME</span>
+              <ExternalLink className="h-3 w-3 opacity-75" />
+            </a>
             <button
               type="button"
               onClick={onToggleTheme}
@@ -169,6 +179,15 @@ export function Navbar({ theme, onToggleTheme, activeTab, onSelectTab }: NavbarP
                 </button>
               );
             })}
+            <a
+              href={PROFILE.resumeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-end gap-2 py-4 text-right text-sm font-semibold uppercase tracking-[0.18em] opacity-80 transition-opacity hover:opacity-100"
+            >
+              <span>RESUME / CV</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
           </nav>
         </div>
       )}

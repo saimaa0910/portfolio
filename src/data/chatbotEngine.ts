@@ -11,6 +11,8 @@ import {
 export type ChatTopic =
   | 'general'
   | 'tmnsa'
+  | 'kmati'
+  | 'datastage'
   | 'medtech'
   | 'projects'
   | 'full-stack'
@@ -18,6 +20,7 @@ export type ChatTopic =
   | 'experience'
   | 'certifications'
   | 'freelance'
+  | 'resume'
   | 'contact'
   | 'pitch';
 
@@ -38,10 +41,10 @@ export interface ChatResponse {
 
 export const INITIAL_SUGGESTIONS: string[] = [
   'Why hire Sai Mukhesh?',
-  'Tell me about his Databricks projects',
+  'Tell me about KMATI Accelerator & DataStage migrations',
   'Can he build a full-stack web app?',
+  'Share his Resume / CV',
   'Is he available for freelance work?',
-  'Show his certifications & credentials',
 ];
 
 const STOPWORDS = new Set([
@@ -190,31 +193,31 @@ const TECHNICAL_CONCEPTS: { terms: string[]; topic: ChatTopic; reply: string }[]
     terms: ['dqx', 'data quality', 'quarantine'],
     topic: 'tmnsa',
     reply:
-      'For data quality in TMNSA, he implemented **Databricks Labs DQX** driven by YAML configuration overrides. Instead of letting malformed records or evolving XML schemas break the pipeline, invalid rows get isolated cleanly into quarantine tables for review.',
+      'For data quality in TMNSA, he implemented **Databricks Labs DQX** driven by YAML configuration overrides. Invalid rows or evolving XML schemas are isolated cleanly into quarantine tables rather than crashing downstream pipelines.',
+  },
+  {
+    terms: ['reconcil', 'xxhash64', 'threshold'],
+    topic: 'kmati',
+    reply:
+      'Across both **KMATI Accelerator** and **IBM DataStage Migration**, he implemented PySpark reconciliation frameworks—checking strict schema parity, row counts, null counts, numeric tolerances (0.01%), and row-level **xxhash64 / NULL-safe hash** diffs persisted to Unity Catalog Delta tables.',
   },
   {
     terms: ['ucx', 'unity catalog'],
     topic: 'medtech',
     reply:
-      'During the MedTech governance upgrade, he used **Databricks UCX** to inventory legacy Hive Metastore tables, views, and workspace mounts, then replaced old mount patterns with **Unity Catalog account-level groups, ACLs, and external locations**—giving centralized permissions and cleaner auditing across environments.',
+      'Using a structured 4-module Unity Catalog migration approach, he worked with **Databricks UCX** to inventory HMS tables/mounts, convert tables & ACLs to account-level groups and external locations, scan notebooks for 3-level namespaces (`catalog.schema.table`), and upgrade workflow job clusters.',
   },
   {
     terms: ['lakeflow', 'declarative'],
     topic: 'tmnsa',
     reply:
-      'He built the TMNSA insurance ingestion platform with **Databricks Lakeflow Spark Declarative Pipelines**, structuring Bronze XML ingestion, JSON normalization, DQX expectations, and SCD Type 1/2 Delta merges cleanly across environments.',
+      'He built the TMNSA insurance ingestion platform with **Databricks Lakeflow Spark Declarative Pipelines**, handling Bronze XML ingestion, JSON normalization, DQX expectations, and SCD Type 1/2 Delta merges cleanly across environments.',
   },
   {
     terms: ['watermark', 'watermarking', 'jdbc', 'sql server'],
     topic: 'experience',
     reply:
       'At Kushagramati Analytics, he built incremental ingestion pipelines pulling on-premises **SQL Server** data via **JDBC** using external watermarking logic so only new or updated records are processed on each run.',
-  },
-  {
-    terms: ['medallion', 'bronze', 'silver', 'gold'],
-    topic: 'tmnsa',
-    reply:
-      'Across his Databricks builds, he structures Lakehouse pipelines in Medallion layers—ingesting raw XML/streaming payloads into Bronze, running DQX validation + SCD Type 1/2 CDC merges in Silver, and serving Unity Catalog-governed datasets to Power BI in Gold.',
   },
 ];
 
@@ -227,58 +230,84 @@ const TOPIC_EXPANSIONS: Record<
     if (isBrief) {
       return {
         topic: 'tmnsa',
-        text: `In short, **TMNSA** is an insurance policy ingestion platform where Sai Mukhesh consolidated **29 XML source tables** (4 product lines) into **12 unified Delta tables** using Lakeflow Declarative Pipelines, SCD Type 1 & 2 CDC, and Labs DQX with quarantine handling.`,
-        actions: [{ label: 'VIEW TMNSA ARCHITECTURE', tab: 'projects' }],
+        text: `In short, **TMNSA** is an insurance policy ingestion platform where Sai Mukhesh consolidated **29 XML source tables** (4 product lines) into **12 unified Delta tables** using Lakeflow Declarative Pipelines, SCD Type 1 & 2 CDC, and Labs DQX.`,
+        actions: [{ label: 'VIEW TMNSA CASE STUDY', tab: 'projects' }],
       };
     }
     const lead = pickVariant(
       [
         `In the **${p.title}** build, he designed a production policy ingestion platform using **Databricks Lakeflow Spark Declarative Pipelines**.`,
-        `TMNSA was a large-scale insurance modernization project where he built a full **Lakeflow Declarative** pipeline on Databricks.`,
+        `TMNSA was an insurance platform modernization where he built a declarative **Lakeflow** pipeline on Databricks.`,
       ],
       turnCount
     );
     return {
       topic: 'tmnsa',
-      text: `${lead}\n\nHe ingested XML transactions from **29 raw source tables** across **four product lines**, engineered XML-to-JSON normalization, and used CDC merges (**SCD Type 1 & Type 2**) to consolidate them into **12 unified Delta tables**.\n\nTo keep pipelines safe when schemas evolve or records fail validation, he paired **Databricks Labs DQX** with YAML overrides and quarantine error-handling.`,
+      text: `${lead}\n\nHe ingested XML transactions from **29 raw source tables** across **four product lines**, engineered XML-to-JSON normalization, and used CDC merges (**SCD Type 1 & Type 2**) to consolidate them into **12 unified Delta tables** backed by **Databricks Labs DQX** validation and quarantine error-handling.`,
       actions: [
-        { label: 'OPEN TMNSA CASE STUDY', tab: 'projects' },
+        { label: 'OPEN TMNSA ARCHITECTURE', tab: 'projects' },
         { label: 'DISCUSS SIMILAR PIPELINE', tab: 'contact', inquirySubject: 'Freelance Project Inquiry' },
       ],
     };
   },
-  medtech: (turnCount, isBrief) => {
+  kmati: (_turnCount, isBrief) => {
     const p = PROJECTS[1];
+    return {
+      topic: 'kmati',
+      text: isBrief
+        ? `**KMATI Accelerator** is a unified YAML-driven Snowflake-to-Databricks migration framework automating extraction, complexity analysis, rule + LLM SQL/stored-procedure conversion, notebook deployment, and PySpark reconciliation (` + '`kmati_reconciliation`' + `).`
+        : `**${p.title}** streamlines SQL modernization from **Snowflake** to **Databricks Lakehouse** across 6 YAML-configured stages:\n• **Extract & Analyze:** Collects DDLs, views, UDFs, and SQL/JS stored procedures, scoring conversion complexity.\n• **Rule + LLM Conversion:** Combines deterministic SQL mapping with configurable LLM transpilation to generate Databricks notebooks and jobs.\n• **kmati_reconciliation:** Validates migrated Unity Catalog Delta tables via schema, row-count, and NULL-safe hash data quality checks.`,
+      actions: [
+        { label: 'OPEN KMATI ARCHITECTURE', tab: 'projects' },
+        { label: 'ASK ABOUT MIGRATIONS', tab: 'contact', inquirySubject: 'Freelance Project Inquiry' },
+      ],
+    };
+  },
+  datastage: (_turnCount, isBrief) => {
+    const p = PROJECTS[2];
+    return {
+      topic: 'datastage',
+      text: isBrief
+        ? `In **IBM DataStage to Databricks Migration**, he converted DataStage SQL sequences into modular Spark SQL files orchestrated by Python drivers, validated with a threshold-based \`xxhash64\` framework, and deployed via **Azure DevOps + Databricks Asset Bundles**.`
+        : `**${p.title}** moved Finance ETL workloads from IBM DataStage onto Databricks:\n• **Modular Spark SQL & Python Drivers:** Standardized dialect rules (\`NVL\`, \`DECODE\`, \`SYSDATE\`, \`MERGE\` upserts) with step-level run logging.\n• **Validation Framework:** Checked row counts, schemas, 0 duplicate keys, 0.01% numeric aggregate thresholds, and full-outer \`xxhash64\` row checksums (\`PASS\`/\`WARN\`/\`FAIL\`).\n• **Azure DevOps & DABs:** Automated Dev/Test/Prod promotion with \`sqlfluff\`, \`pytest\`, Key Vault secrets, and Delta time-travel rollback.`,
+      actions: [
+        { label: 'OPEN DATASTAGE CASE STUDY', tab: 'projects' },
+        { label: 'DISCUSS ETL MODERNIZATION', tab: 'contact', inquirySubject: 'Freelance Project Inquiry' },
+      ],
+    };
+  },
+  medtech: (turnCount, isBrief) => {
+    const p = PROJECTS[3];
     if (isBrief) {
       return {
         topic: 'medtech',
-        text: `For **MedTech**, he migrated legacy Hive Metastore assets and DBFS mounts to **Databricks Unity Catalog** using **UCX**, setting up account-level groups, ACLs, external locations, and phased cutover validation.`,
+        text: `For **${p.title}**, he implemented a 4-module **Databricks UCX** migration covering workspace mapping, CTAS/DDL/SYNC TABLE & ACL upgrades, 3-level namespace code updates, and DBR 13.3+ job cluster & Power BI/ADF cutover.`,
         actions: [{ label: 'COMPARE BEFORE VS AFTER', tab: 'projects' }],
       };
     }
     const lead = pickVariant(
       [
-        `On the **${p.title}**, the goal was moving off fragmented legacy Hive Metastore setups onto centralized governance.`,
-        `For the **${p.title}**, he handled the migration from Hive Metastore to **Databricks Unity Catalog**.`,
+        `In **${p.title}**, he helped transition legacy Hive Metastore workspaces into governed **Databricks Unity Catalog** using a structured 4-module methodology.`,
+        `On the **${p.title}** engagement, he worked across assessment, data/ACL migration, code updates, and job cluster cutover to Unity Catalog.`,
       ],
       turnCount
     );
     return {
       topic: 'medtech',
-      text: `${lead}\n\nHe ran **Databricks UCX** to inventory legacy tables, views, and mounts, configured **account-level groups, ACLs, and external locations** instead of legacy mount-based access, and supported phased cutover integrity checks and migration documentation.`,
+      text: `${lead}\n\nThis included **Databricks UCX** asset discovery, migrating tables/views and table ACLs to account-level groups & external locations, updating 2-level references and DBFS mounts to 3-level namespaces & Volumes, and validating Azure Data Factory and Power BI updates.`,
       actions: [
         { label: 'VIEW BEFORE VS AFTER', tab: 'projects' },
-        { label: 'ASK ABOUT MIGRATION HELP', tab: 'contact', inquirySubject: 'Freelance Project Inquiry' },
+        { label: 'ASK ABOUT UC MIGRATION', tab: 'contact', inquirySubject: 'Freelance Project Inquiry' },
       ],
     };
   },
   projects: (_turnCount, isBrief) => ({
     topic: 'projects',
     text: isBrief
-      ? `His two main production builds are **TMNSA** (29 XML insurance tables consolidated into 12 Delta tables with Lakeflow & DQX) and **MedTech Unity Catalog Migration** (Hive-to-UC governance via UCX).`
-      : `His two featured enterprise platforms are:\n• **${PROJECTS[0].title}** — ingesting 29 XML source tables across 4 insurance lines into 12 Delta tables with Lakeflow Declarative Pipelines, SCD Type 1/2, and Labs DQX quarantine flows.\n• **${PROJECTS[1].title}** — automating Hive Metastore to Unity Catalog upgrades with UCX, account-level ACLs, and external locations.\n\nHe also shares open code on GitHub at \`@sai200-coder\`.`,
+      ? `He showcases 5 projects: **TMNSA Insurance Lakehouse**, **KMATI Accelerator (Snowflake -> Databricks)**, **IBM DataStage to Databricks Migration**, **Unity Catalog Migration**, and his **Full-Stack Portfolio & NLP Platform**.`
+      : `He has **5 featured case studies** spanning Data Engineering and Full-Stack Web:\n• **TMNSA Insurance Modernization** — 29 XML tables consolidated into 12 Delta tables with Lakeflow & DQX.\n• **KMATI Accelerator** — YAML-driven Snowflake-to-Databricks migration with LLM transpilation & PySpark reconciliation.\n• **IBM DataStage Migration** — Spark SQL conversion, \`xxhash64\` threshold testing & Azure DevOps DABs CI/CD.\n• **Unity Catalog Migration** — 4-module UCX governance upgrade (data, ACLs, 3-tier code & clusters).\n• **Developer Portfolio & NLP AI** — React 19, TypeScript, Tailwind v4, client-side NLP & Google Forms integration.`,
     actions: [
-      { label: 'VIEW CASE STUDIES', tab: 'projects' },
+      { label: 'VIEW ALL PROJECTS', tab: 'projects' },
       { label: 'OPEN GITHUB', externalUrl: PROFILE.github },
     ],
   }),
@@ -287,16 +316,16 @@ const TOPIC_EXPANSIONS: Record<
     if (isBrief) {
       return {
         topic: 'full-stack',
-        text: `On the Full-Stack side, he works with **React, Next.js, TypeScript, Tailwind CSS, Node.js, FastAPI, Spring Boot, PostgreSQL, MongoDB, Redis, and Docker**—and regularly pairs web apps with data pipelines or BI dashboards.`,
+        text: `On the Full-Stack side, he works with **React, Next.js, TypeScript, Tailwind CSS, Node.js, FastAPI, Spring Boot, PostgreSQL, MongoDB, Redis, and Docker**—including building this portfolio and client-side NLP platform.`,
         actions: [{ label: 'START FULL-STACK PROJECT', tab: 'contact', inquirySubject: 'Full-Stack Development' }],
       };
     }
     const layers = fs?.layers.map((l) => `• **${l.label}:** ${l.tools.join(', ')}`).join('\n') ?? '';
     return {
       topic: 'full-stack',
-      text: `Alongside data engineering, Sai Mukhesh builds full-stack web applications end-to-end:\n${layers}\n\nThat mix works really well if you need an internal portal, API-backed product, or analytics web app connected cleanly to real data.`,
+      text: `Alongside data engineering, Sai Mukhesh builds full-stack web applications end-to-end:\n${layers}\n\nYou can also see his **Developer Portfolio & NLP Platform** under the Projects tab (filtered by Full-Stack).`,
       actions: [
-        { label: 'OPEN SKILLS MATRIX', tab: 'skills' },
+        { label: 'VIEW FULL-STACK PROJECT', tab: 'projects' },
         { label: 'BOOK FULL-STACK PROJECT', tab: 'contact', inquirySubject: 'Full-Stack Development' },
       ],
     };
@@ -304,8 +333,8 @@ const TOPIC_EXPANSIONS: Record<
   'data-stack': (_turnCount, isBrief) => ({
     topic: 'data-stack',
     text: isBrief
-      ? `His core Data Engineering stack centers on **Databricks, PySpark, Delta Lake, Unity Catalog, Snowflake, dbt, AWS/Azure, SQL, and Power BI / Tableau**.`
-      : `His day-to-day Data Engineering stack covers:\n• **Lakehouse & Spark:** Databricks, Apache Spark, PySpark, Delta Lake, Auto Loader, Structured Streaming, Lakeflow, UCX, and Labs DQX.\n• **Cloud & Warehousing:** AWS S3, Amazon Redshift, Azure Data Lake Storage, Azure Data Factory, Snowflake, PostgreSQL, and SQL Server (JDBC).\n• **Modeling & BI:** dbt, Azure DevOps, Docker, Jenkins, Power BI, and Tableau.`,
+      ? `His core Data Engineering stack centers on **Databricks, PySpark, Delta Lake, Unity Catalog, Snowflake, IBM DataStage, dbt, AWS/Azure, SQL, and Power BI / Tableau**.`
+      : `His day-to-day Data Engineering stack covers:\n• **Lakehouse & Spark:** Databricks, Apache Spark, PySpark, Delta Lake, Auto Loader, Structured Streaming, Lakeflow, UCX, and Labs DQX.\n• **Migrations & Cloud:** Snowflake, IBM DataStage conversions, AWS S3, Redshift, ADLS, Azure Data Factory, PostgreSQL, and SQL Server (JDBC).\n• **Modeling & BI:** dbt, Azure DevOps, Databricks Asset Bundles, Docker, Jenkins, Power BI, and Tableau.`,
     actions: [{ label: 'SEARCH SKILLS MATRIX', tab: 'skills' }],
   }),
   experience: (_turnCount, isBrief) => {
@@ -314,11 +343,22 @@ const TOPIC_EXPANSIONS: Record<
     return {
       topic: 'experience',
       text: isBrief
-        ? `He has **${PROFILE.experienceYears}** of experience—currently an **${ase.role} at ${ase.company}** (${ase.period}) working on Databricks, PySpark, and Unity Catalog, and previously a **${intern.role}** (${intern.period}) focused on Snowflake, dbt, Power BI, and Tableau.`
-        : `Sai Mukhesh brings **${PROFILE.experienceYears}** of hands-on experience:\n• **${ase.role} at ${ase.company}** (${ase.period}, ${ase.location}) — building Databricks PySpark/Auto Loader/Structured Streaming pipelines, external JDBC watermarking for SQL Server, UCX migrations to Unity Catalog, Power BI dataset delivery, and Azure DevOps CI/CD.\n• **${intern.role}** (${intern.period}) — developing Snowflake SQL transformations, dbt models, and Power BI / Tableau KPI dashboards.`,
-      actions: [{ label: 'VIEW EXPERIENCE TAB', tab: 'experience' }],
+        ? `He has **${PROFILE.experienceYears}** of experience—currently an **${ase.role} at ${ase.company}** (${ase.period}) working on Databricks, PySpark, migrations, and Unity Catalog, and previously a **${intern.role}** (${intern.period}) focused on Snowflake, dbt, Power BI, and Tableau.`
+        : `Sai Mukhesh brings **${PROFILE.experienceYears}** of hands-on experience:\n• **${ase.role} at ${ase.company}** (${ase.period}, ${ase.location}) — building Databricks PySpark/Auto Loader/Structured Streaming pipelines, external JDBC watermarking for SQL Server, migration accelerators, UCX upgrades to Unity Catalog, Power BI dataset delivery, and Azure DevOps CI/CD.\n• **${intern.role}** (${intern.period}) — developing Snowflake SQL transformations, dbt models, and Power BI / Tableau KPI dashboards.`,
+      actions: [
+        { label: 'VIEW EXPERIENCE TAB', tab: 'experience' },
+        { label: 'VIEW RESUME / CV', externalUrl: PROFILE.resumeUrl },
+      ],
     };
   },
+  resume: () => ({
+    topic: 'resume',
+    text: `You can view or download Sai Mukhesh's latest **Resume / CV** directly via Google Drive—it covers his Data Engineering roles, migration frameworks, Databricks certifications, and technical stack.`,
+    actions: [
+      { label: 'OPEN RESUME / CV', externalUrl: PROFILE.resumeUrl },
+      { label: 'VIEW EXPERIENCE', tab: 'experience' },
+    ],
+  }),
   certifications: (_turnCount, isBrief) => ({
     topic: 'certifications',
     text: isBrief
@@ -332,8 +372,8 @@ const TOPIC_EXPANSIONS: Record<
   freelance: (_turnCount, isBrief) => ({
     topic: 'freelance',
     text: isBrief
-      ? `Yes, **${PROFILE.freelanceStatus}**—covering Databricks ETL/Lakehouse builds, Full-Stack web apps, and Power BI / Snowflake analytics.`
-      : `Yes, **${PROFILE.freelanceStatus}**. For freelance clients, he typically helps with:\n${FREELANCE_SERVICES.map((s) => `• **${s.title}:** ${s.detail}`).join('\n')}\n\nIf you share what you're building and your rough timeline, he can review it directly.`,
+      ? `Yes, **${PROFILE.freelanceStatus}**—covering Databricks ETL/Lakehouse migrations, Full-Stack web apps, and Power BI / Snowflake analytics.`
+      : `Yes, **${PROFILE.freelanceStatus}**. For freelance clients, he typically helps with:\n${FREELANCE_SERVICES.map((s) => `• **${s.title}:** ${s.detail}`).join('\n')}\n\nIf you share what you're building and your rough timeline in the Contact tab, he can review it directly.`,
     actions: [
       { label: 'START FREELANCE INQUIRY', tab: 'contact', inquirySubject: 'Freelance Project Inquiry' },
       { label: 'COPY EMAIL', copyValue: PROFILE.email, copyLabel: 'Email' },
@@ -341,34 +381,37 @@ const TOPIC_EXPANSIONS: Record<
   }),
   contact: () => ({
     topic: 'contact',
-    text: `You can reach him directly at **${PROFILE.email}** or **${PROFILE.phone}** (he's based in ${PROFILE.location}), or connect on LinkedIn and GitHub (\`@sai200-coder\`).`,
+    text: `You can reach him directly at **${PROFILE.email}** or **${PROFILE.phone}** (${PROFILE.location}), submit an inquiry directly through the Contact tab, or view his Resume and LinkedIn.`,
     actions: [
       { label: 'OPEN CONTACT FORM', tab: 'contact' },
+      { label: 'VIEW RESUME / CV', externalUrl: PROFILE.resumeUrl },
       { label: 'COPY EMAIL', copyValue: PROFILE.email, copyLabel: 'Email' },
-      { label: 'COPY PHONE', copyValue: PROFILE.phone, copyLabel: 'Phone' },
     ],
   }),
   pitch: (turnCount, isBrief) => {
     if (isBrief) {
       return {
         topic: 'pitch',
-        text: `Sai Mukhesh combines **2 years of Data Engineering** (Databricks DE Pro, PySpark, Unity Catalog, Snowflake) with **Full-Stack Web Development** (React, Next.js, FastAPI, Spring Boot, PostgreSQL) and takes on both full-time roles and freelance projects.`,
-        actions: [{ label: 'VIEW CASE STUDIES', tab: 'projects' }],
+        text: `Sai Mukhesh combines **2 years of Data Engineering** (Databricks DE Pro, PySpark, Snowflake/DataStage migrations, Unity Catalog) with **Full-Stack Web Development** (React, Next.js, FastAPI, Spring Boot, PostgreSQL) and takes on both full-time roles and freelance projects.`,
+        actions: [
+          { label: 'VIEW CASE STUDIES', tab: 'projects' },
+          { label: 'OPEN RESUME / CV', externalUrl: PROFILE.resumeUrl },
+        ],
       };
     }
     const opener = pickVariant(
       [
-        `What makes Sai Mukhesh stand out is that he doesn't just write isolated scripts—he owns the full path from raw messy sources to governed platforms and user-facing apps.`,
-        `If you're looking for someone who bridges heavy data platforms and modern web applications, Sai Mukhesh covers both cleanly.`,
+        `What makes Sai Mukhesh stand out is that he owns both complex enterprise data migrations and clean end-user web engineering.`,
+        `If you're looking for someone who bridges production Databricks Lakehouse systems and modern web apps, Sai Mukhesh covers both cleanly.`,
       ],
       turnCount
     );
     return {
       topic: 'pitch',
-      text: `${opener}\n• **Lakehouse & Spark depth:** ${PROFILE.experienceYears} across Databricks, Lakeflow Declarative Pipelines, SCD Type 1/2 CDC, DQX data quality, and UCX Unity Catalog migrations—backed by **Data Engineer Professional** & **Spark Developer** certifications.\n• **Full-Stack & Freelance versatility:** Builds end-to-end apps with React, Next.js, TypeScript, Node.js, FastAPI, Spring Boot, and PostgreSQL, plus BI reporting in Power BI and Tableau.`,
+      text: `${opener}\n• **Lakehouse & Migration Depth:** ${PROFILE.experienceYears} across Databricks, Lakeflow, KMATI Snowflake migration, IBM DataStage conversion, DQX quality, and UCX Unity Catalog upgrades—backed by **Data Engineer Professional** & **Spark Developer** certifications.\n• **Full-Stack & Freelance Range:** Ships responsive web apps with React, Next.js, TypeScript, Node.js, FastAPI, Spring Boot, and PostgreSQL, plus BI in Power BI and Tableau.`,
       actions: [
         { label: 'VIEW CASE STUDIES', tab: 'projects' },
-        { label: 'GET IN TOUCH', tab: 'contact', inquirySubject: 'Data Engineering Role' },
+        { label: 'VIEW RESUME / CV', externalUrl: PROFILE.resumeUrl },
       ],
     };
   },
@@ -376,17 +419,17 @@ const TOPIC_EXPANSIONS: Record<
 };
 
 const TOOL_CONTEXT: Record<string, string> = {
-  databricks: 'used daily at Kushagramati Analytics and in both enterprise case studies (Lakeflow, PySpark, Unity Catalog, UCX, DQX).',
-  pyspark: 'his primary engine for scalable ETL, XML-to-JSON normalization, and Delta Lake pipelines.',
-  'unity catalog': 'led Hive-to-Unity Catalog upgrades with UCX, account-level groups, ACLs, and external locations.',
+  databricks: 'used daily at Kushagramati Analytics and across TMNSA, KMATI Accelerator, DataStage Migration, and Unity Catalog upgrades.',
+  pyspark: 'his core engine for scalable ETL, XML-to-JSON normalization, and data reconciliation frameworks.',
+  'unity catalog': 'led Hive-to-Unity Catalog upgrades across 4 modular phases with UCX, account ACLs, Volumes, and external locations.',
   ucx: 'used to inventory legacy Hive Metastore objects and automate catalog migration.',
-  dqx: 'used with YAML configuration overrides to isolate invalid records into quarantine tables.',
+  dqx: 'used with YAML overrides to isolate invalid records into quarantine tables.',
   lakeflow: 'used to build declarative insurance policy pipelines consolidating 29 raw tables into 12 Delta tables.',
-  snowflake: 'used extensively during his Data Engineer internship for SQL transformations and reporting datasets.',
+  snowflake: 'used during his internship and as the source platform for the KMATI Accelerator migration framework.',
   dbt: 'used to develop modular SQL transformation models for analytics.',
-  'power bi': 'integrated with Databricks and Snowflake curated datasets for stakeholder KPI reporting.',
+  'power bi': 'integrated with Databricks and Snowflake curated datasets for stakeholder KPI reporting and 3-tier UC updates.',
   tableau: 'used to design interactive business KPI dashboards.',
-  react: 'his core frontend library for full-stack web apps.',
+  react: 'his core frontend library for full-stack web apps, including this React 19 portfolio platform.',
   'next.js': 'part of his full-stack React toolkit for modern web builds.',
   typescript: 'used for type-safe frontend and backend web development.',
   'node.js': 'used alongside Express in his full-stack backend toolkit.',
@@ -400,12 +443,12 @@ const UNLISTED_TECH_HINTS: { terms: string[]; label: string; alternative: string
   {
     terms: ['kubernetes', 'k8s', 'helm'],
     label: 'Kubernetes',
-    alternative: 'Docker, Azure DevOps, and Jenkins for containers and CI/CD, plus Databricks managed compute.',
+    alternative: 'Docker, Azure DevOps, and Jenkins for containers and CI/CD, alongside Databricks managed compute.',
   },
   {
     terms: ['terraform', 'pulumi', 'cloudformation'],
     label: 'Terraform',
-    alternative: 'YAML-driven pipeline configs, Databricks UCX automation, and Azure DevOps CI/CD pipelines.',
+    alternative: 'Databricks Asset Bundles (databricks.yml), YAML-driven configs, and Azure DevOps CI/CD pipelines.',
   },
   {
     terms: ['gcp', 'bigquery', 'google cloud'],
@@ -426,9 +469,24 @@ const UNLISTED_TECH_HINTS: { terms: string[]; label: string; alternative: string
 
 const INTENT_RULES: { topic: ChatTopic; weight: number; keywords: string[] }[] = [
   {
+    topic: 'resume',
+    weight: 4,
+    keywords: ['resume', 'download', 'pdf', 'drive'],
+  },
+  {
     topic: 'pitch',
     weight: 3,
-    keywords: ['why hire', 'strength', 'stand out', 'recruiter', 'pitch', 'summary', 'profile', 'overview', 'background', 'resume', 'who'],
+    keywords: ['why hire', 'strength', 'stand out', 'recruiter', 'pitch', 'summary', 'profile', 'overview', 'background', 'who'],
+  },
+  {
+    topic: 'kmati',
+    weight: 4,
+    keywords: ['kmati', 'accelerator', 'snowflake to databricks', 'reconcil', 'transpiler', 'lakebridge', 'stored procedure'],
+  },
+  {
+    topic: 'datastage',
+    weight: 4,
+    keywords: ['datastage', 'ibm', 'xxhash64', 'sqlfluff', 'dab', 'asset bundle', 'nvl', 'decode'],
   },
   {
     topic: 'tmnsa',
@@ -438,7 +496,7 @@ const INTENT_RULES: { topic: ChatTopic; weight: number; keywords: string[] }[] =
   {
     topic: 'medtech',
     weight: 3,
-    keywords: ['medtech', 'unity catalog', 'ucx', 'hive', 'metastore', 'acl', 'external location', 'migration', 'cutover', 'governance'],
+    keywords: ['medtech', 'unity catalog', 'ucx', 'hive', 'metastore', 'acl', 'external location', 'cutover', 'governance', 'playbook'],
   },
   {
     topic: 'projects',
@@ -468,7 +526,7 @@ const INTENT_RULES: { topic: ChatTopic; weight: number; keywords: string[] }[] =
   {
     topic: 'contact',
     weight: 3,
-    keywords: ['contact', 'email', 'mail', 'phone', 'number', 'mobile', 'reach', 'linkedin', 'location', 'bangalore', 'city', 'address', 'connect', 'schedule'],
+    keywords: ['contact', 'email', 'mail', 'phone', 'number', 'mobile', 'reach', 'linkedin', 'location', 'bangalore', 'city', 'address', 'connect', 'schedule', 'google form'],
   },
   {
     topic: 'data-stack',
@@ -526,29 +584,26 @@ export function generatePortfolioReply(
   const normalized = normalizeText(trimmed);
   const isBrief = /\b(brief|1 line|one line|quick|fast)\b/.test(normalized.cleanText);
 
-  // Compliments on design / portfolio
   if (/\b(cool|nice|clean|great|love|awesome|impressive)\b/.test(rawQuery.toLowerCase()) && /\b(site|website|design|portfolio|ui)\b/.test(rawQuery.toLowerCase())) {
     return {
       topic: lastTopic,
-      text: `Thanks! It's built with React, TypeScript, Vite, and Tailwind CSS—designed to keep the focus on his Data Engineering and Full-Stack work. Anything specific you'd like to look into?`,
+      text: `Thanks! It's built with React 19, TypeScript, Vite, and Tailwind CSS v4—designed to keep the focus on his Data Engineering and Full-Stack work. Anything specific you'd like to explore?`,
     };
   }
 
-  // Polite closings / thanks
   if (/^(thanks|thank you|thx|appreciate|awesome|great|cool|nice|perfect|got it|makes sense|ok|okay|bye|goodbye)\b/.test(normalized.cleanText) && normalized.tokens.length <= 3) {
     return {
       topic: lastTopic,
       text: pickVariant(
         [
           `Glad to help! Let me know if anything else comes up, or feel free to reach out to ${PROFILE.shortName} anytime.`,
-          `Anytime! If you'd like to follow up directly, his Contact tab has email, phone, and a quick message draft.`,
+          `Anytime! You can also grab his Resume or send a direct inquiry on the Contact tab.`,
         ],
         turnCount
       ),
     };
   }
 
-  // Casual greetings
   if (
     /^(hi|hello|hey|yo|good morning|good afternoon|good evening|how are you|whats up|what's up)\b/.test(
       rawQuery.trim().toLowerCase()
@@ -567,19 +622,18 @@ export function generatePortfolioReply(
     };
   }
 
-  // Comparison questions ("Databricks vs Snowflake", "internship vs Kushagramati", "Data Engineer vs Full-Stack")
   if (/\bcomparison\b/.test(normalized.cleanText)) {
     if (fuzzyIncludes(normalized, 'databricks') && fuzzyIncludes(normalized, 'snowflake')) {
       return {
-        topic: 'data-stack',
-        text: `His **Databricks** work is his deepest production focus (2+ enterprise platforms using PySpark, Lakeflow Declarative Pipelines, Delta Lake, UCX, and DQX at Kushagramati Analytics), while **Snowflake** was his primary warehouse during his internship paired with dbt for SQL modeling and BI analytics.`,
-        actions: [{ label: 'VIEW PROJECTS', tab: 'projects' }],
+        topic: 'kmati',
+        text: `He works across both platforms—using **Snowflake** with dbt for SQL analytics during his internship, and building **KMATI Accelerator**, a unified YAML-driven Snowflake-to-Databricks migration and PySpark reconciliation framework.`,
+        actions: [{ label: 'VIEW KMATI ACCELERATOR', tab: 'projects' }],
       };
     }
     if (fuzzyIncludes(normalized, 'intern') || fuzzyIncludes(normalized, 'kushagramati')) {
       return {
         topic: 'experience',
-        text: `During his **Data Engineer Internship** (Apr–Oct 2024), the focus was analytics engineering—Snowflake SQL transformations, dbt models, and Power BI/Tableau dashboards. As an **Associate Software Engineer at Kushagramati Analytics** (May 2025–Present), he moved into full production Databricks pipelines, JDBC watermarking, Unity Catalog UCX governance migrations, and Azure DevOps CI/CD.`,
+        text: `During his **Data Engineer Internship** (Apr–Oct 2024), the focus was Snowflake SQL transformations, dbt models, and Power BI/Tableau dashboards. As an **Associate Software Engineer at Kushagramati Analytics** (May 2025–Present), he moved into full production Databricks pipelines, KMATI & DataStage migrations, and Unity Catalog UCX governance.`,
         actions: [{ label: 'OPEN EXPERIENCE TAB', tab: 'experience' }],
       };
     }
@@ -590,7 +644,6 @@ export function generatePortfolioReply(
     };
   }
 
-  // Specific technical concept explanations ("What is SCD Type 2 / UCX / DQX / Lakeflow?")
   const conceptMatch = TECHNICAL_CONCEPTS.find((c) =>
     c.terms.some((term) => fuzzyIncludes(normalized, term))
   );
@@ -606,19 +659,17 @@ export function generatePortfolioReply(
     };
   }
 
-  // Scheduling / rates
   if (/\b(rate|schedule)\b/.test(normalized.cleanText)) {
     const isScheduling = /\bschedule\b/.test(normalized.cleanText);
     return {
       topic: isScheduling ? 'contact' : 'freelance',
       text: isScheduling
-        ? `To schedule an intro call or interview, the quickest way is emailing **${PROFILE.email}** or calling **${PROFILE.phone}** with a couple of preferred slots.`
-        : `Rates and timelines depend on scope—for example, a Databricks ETL/Unity Catalog migration versus a full-stack web application. Sharing a short outline at **${PROFILE.email}** or via the Contact form lets him send back a clear estimate.`,
+        ? `To schedule an intro call or interview, reach out directly at **${PROFILE.email}** or **${PROFILE.phone}** with preferred times, or submit a request via the Contact tab.`
+        : `Rates and timelines depend on scope—for example, a Databricks ETL/migration project versus a full-stack web application. Share a quick outline on the Contact tab or email **${PROFILE.email}** for an accurate estimate.`,
       actions: [{ label: 'OPEN CONTACT FORM', tab: 'contact', inquirySubject: 'Freelance Project Inquiry' }],
     };
   }
 
-  // Client build intent ("I need a website / app / pipeline")
   if (
     /\b(need|want|looking|build|create|develop)\b/.test(rawQuery.toLowerCase()) &&
     /\b(website|web app|full stack|pipeline|databricks|power bi)\b/.test(normalized.cleanText)
@@ -632,7 +683,6 @@ export function generatePortfolioReply(
     };
   }
 
-  // Follow-ups & anaphora
   if (
     /^(tell me more|more details|details|explain|elaborate|go deeper|what else|more|continue|why)\b/.test(
       normalized.cleanText
@@ -642,7 +692,6 @@ export function generatePortfolioReply(
     return TOPIC_EXPANSIONS[lastTopic](turnCount, isBrief);
   }
 
-  // Location question
   if (/\b(where|located|city|country|based)\b/.test(normalized.cleanText)) {
     return {
       topic: 'contact',
@@ -651,16 +700,17 @@ export function generatePortfolioReply(
     };
   }
 
-  // Education question
   if (/\b(education|degree|college|university|gpa|school|btech|b\.tech)\b/.test(normalized.cleanText)) {
     return {
-      topic: 'experience',
-      text: `This site focuses on his practical engineering work—his Data Engineering roles, production Lakehouse projects, Full-Stack stack, and Databricks certifications. If you'd like full academic background details for a formal application, feel free to ask him directly at **${PROFILE.email}**.`,
-      actions: [{ label: 'VIEW EXPERIENCE', tab: 'experience' }],
+      topic: 'resume',
+      text: `This site focuses on his hands-on Data Engineering roles, migration frameworks, Full-Stack stack, and Databricks certifications. You can view his complete academic and career summary in his Resume.`,
+      actions: [
+        { label: 'OPEN RESUME / CV', externalUrl: PROFILE.resumeUrl },
+        { label: 'VIEW EXPERIENCE', tab: 'experience' },
+      ],
     };
   }
 
-  // Score candidate intents
   const scored = INTENT_RULES.map((rule) => {
     let hits = 0;
     for (const kw of rule.keywords) {
@@ -673,7 +723,6 @@ export function generatePortfolioReply(
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score);
 
-  // Unlisted technology check
   const unlistedHit = UNLISTED_TECH_HINTS.find((h) =>
     h.terms.some((term) => fuzzyIncludes(normalized, term))
   );
@@ -685,13 +734,19 @@ export function generatePortfolioReply(
     };
   }
 
-  // Direct specific skill check
   const directTools = findDirectToolMatches(normalized);
   if (
     directTools.length > 0 &&
     (/\b(know|familiar|use|using|experience|work|skill)\b/.test(rawQuery.toLowerCase()) ||
       scored.length === 0) &&
-    !scored.some((s) => (s.topic === 'tmnsa' || s.topic === 'medtech') && s.score >= 3)
+    !scored.some(
+      (s) =>
+        (s.topic === 'tmnsa' ||
+          s.topic === 'kmati' ||
+          s.topic === 'datastage' ||
+          s.topic === 'medtech') &&
+        s.score >= 3
+    )
   ) {
     const lines = directTools
       .slice(0, 5)
@@ -705,7 +760,6 @@ export function generatePortfolioReply(
     };
   }
 
-  // Multi-intent compound response
   if (scored.length >= 2 && scored[1].score >= 3 && scored[0].topic !== scored[1].topic) {
     const first = TOPIC_EXPANSIONS[scored[0].topic](turnCount, isBrief);
     const second = TOPIC_EXPANSIONS[scored[1].topic](turnCount, isBrief);
@@ -726,10 +780,10 @@ export function generatePortfolioReply(
 
   return {
     topic: 'general',
-    text: `I mostly help visitors explore Sai Mukhesh's engineering background—things like his **Databricks & PySpark platforms**, **Full-Stack Web stack**, **Databricks certifications**, or **freelance availability**. What would be most useful for you to look at?`,
+    text: `I mostly help visitors explore Sai Mukhesh's engineering background—things like his **Databricks & migration platforms** (TMNSA, KMATI Accelerator, DataStage, Unity Catalog), **Full-Stack Web stack**, **Resume**, **certifications**, or **freelance availability**. What would be most useful for you to look at?`,
     actions: [
-      { label: 'EXPLORE SKILLS', tab: 'skills' },
-      { label: 'GET IN TOUCH', tab: 'contact' },
+      { label: 'VIEW CASE STUDIES', tab: 'projects' },
+      { label: 'OPEN RESUME / CV', externalUrl: PROFILE.resumeUrl },
     ],
   };
 }
