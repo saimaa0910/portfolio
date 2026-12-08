@@ -67,7 +67,7 @@ export function Navbar({ theme, onToggleTheme, activeTab, onSelectTab }: NavbarP
           <button
             type="button"
             onClick={() => handleTabClick('home')}
-            className="group flex items-center gap-3 text-left focus:outline-none"
+            className="group flex items-center gap-3 text-left"
             aria-label="Sai Mukhesh Maamidala Home"
           >
             <span className="font-display text-lg font-bold uppercase tracking-[0.26em] sm:text-xl">
@@ -124,7 +124,7 @@ export function Navbar({ theme, onToggleTheme, activeTab, onSelectTab }: NavbarP
             <a
               href={PROFILE.resumeUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className={`hidden items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors sm:inline-flex ${controlBtnTone}`}
               title="Open Resume / CV (Google Drive)"
             >
@@ -182,7 +182,7 @@ export function Navbar({ theme, onToggleTheme, activeTab, onSelectTab }: NavbarP
             <a
               href={PROFILE.resumeUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-end gap-2 py-4 text-right text-sm font-semibold uppercase tracking-[0.18em] opacity-80 transition-opacity hover:opacity-100"
             >
               <span>RESUME / CV</span>

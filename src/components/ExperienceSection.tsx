@@ -82,7 +82,7 @@ export function ExperienceSection() {
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] opacity-65">
-                        ROLE 0{idx + 1}
+                        ROLE {String(idx + 1).padStart(2, '0')}
                       </span>
                       {item.current && (
                         <span className="inline-flex items-center gap-2 rounded-full border border-black/30 px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] dark:border-[#F0F0FA]/35">
@@ -132,7 +132,7 @@ export function ExperienceSection() {
                     >
                       <div>
                         <div className="font-mono text-[10px] uppercase tracking-[0.18em] opacity-65">
-                          0{hIdx + 1} // DELIVERABLE
+                          {String(hIdx + 1).padStart(2, '0')} // DELIVERABLE
                         </div>
                         <h3 className="mt-2 font-display text-lg font-bold uppercase tracking-[0.04em]">
                           {highlight.area}

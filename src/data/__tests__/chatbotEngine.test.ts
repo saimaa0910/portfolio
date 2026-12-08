@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { generatePortfolioReply, INITIAL_SUGGESTIONS } from '../chatbotEngine';
 import {
+  CERTIFICATIONS,
   GOOGLE_FORM_CONFIG,
   isGoogleFormConfigured,
+  isValidGoogleFormConfig,
   PROFILE,
   PROJECTS,
   SKILL_GROUPS,
@@ -56,6 +58,42 @@ describe('portfolio data integrity', () => {
     expect(Object.values(GOOGLE_FORM_CONFIG.entries).every((k) => /^entry\.\d+$/.test(k))).toBe(
       true
     );
+
+    expect(
+      isValidGoogleFormConfig({
+        formActionUrl: 'https://evil.example.com/formResponse',
+        entries: GOOGLE_FORM_CONFIG.entries,
+      })
+    ).toBe(false);
+    expect(
+      isValidGoogleFormConfig({
+        formActionUrl: GOOGLE_FORM_CONFIG.formActionUrl.replace('/formResponse', '/viewform'),
+        entries: GOOGLE_FORM_CONFIG.entries,
+      })
+    ).toBe(false);
+    expect(
+      isValidGoogleFormConfig({
+        formActionUrl: GOOGLE_FORM_CONFIG.formActionUrl,
+        entries: { ...GOOGLE_FORM_CONFIG.entries, message: 'invalid_key' },
+      })
+    ).toBe(false);
+  });
+
+  it('uses only strict https external URLs across profile, projects, and certifications', () => {
+    const externalUrls = [
+      PROFILE.linkedin,
+      PROFILE.github,
+      PROFILE.resumeUrl,
+      PROFILE.siteUrl,
+      PROFILE.siteRepoUrl,
+      ...PROJECTS.flatMap((p) => [p.repoUrl, p.liveUrl]),
+      ...CERTIFICATIONS.map((c) => c.verifyUrl),
+    ].filter((u): u is string => Boolean(u));
+
+    expect(externalUrls.length).toBeGreaterThan(5);
+    for (const url of externalUrls) {
+      expect(url.startsWith('https://')).toBe(true);
+    }
   });
 });
 
@@ -143,5 +181,13 @@ describe('generatePortfolioReply NLP engine', () => {
   it('expands follow-ups using lastTopic without hijacking full topic questions', () => {
     const followUp = generatePortfolioReply('Tell me more', 'kmati', 2);
     expect(followUp.topic).toBe('kmati');
+  });
+
+  it('handles blank inputs and HTML-like strings safely without throwing', () => {
+    const empty = generatePortfolioReply('   ');
+    expect(empty.topic).toBe('general');
+
+    const xssLike = generatePortfolioReply('<script>alert(1)</script>');
+    expect(xssLike.text).not.toContain('<script>');
   });
 });

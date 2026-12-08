@@ -163,7 +163,7 @@ export function Hero({ onNavigate, onOpenChat, theme }: HeroProps) {
               type="button"
               onClick={() => scrollToScene(scene.id)}
               aria-label={`Jump to section ${scene.label}`}
-              className="group flex items-center gap-2 py-1 focus:outline-none"
+              className="group flex items-center gap-2 py-1"
             >
               <span
                 className={`font-mono text-[10px] tracking-[0.14em] transition-opacity ${
@@ -257,7 +257,7 @@ export function Hero({ onNavigate, onOpenChat, theme }: HeroProps) {
             <a
               href={PROFILE.resumeUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="spacex-pill-sm group"
             >
               <span>VIEW RESUME</span>

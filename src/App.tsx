@@ -69,21 +69,33 @@ export function App() {
     window.scrollTo(0, 0);
   }, []);
 
-  const handleCopyToast = useCallback(async (value: string, label: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      if (toastTimerRef.current !== null) {
-        window.clearTimeout(toastTimerRef.current);
-      }
-      setToastMessage(`${label} copied to clipboard`);
-      toastTimerRef.current = window.setTimeout(() => {
-        setToastMessage(null);
-        toastTimerRef.current = null;
-      }, 2400);
-    } catch {
-      // Clipboard API unavailable
+  const showToast = useCallback((message: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
     }
+    setToastMessage(message);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 2400);
   }, []);
+
+  const handleCopyToast = useCallback(
+    async (value: string, label: string): Promise<boolean> => {
+      try {
+        if (!navigator.clipboard?.writeText) {
+          throw new Error('Clipboard API unavailable');
+        }
+        await navigator.clipboard.writeText(value);
+        showToast(`${label} copied to clipboard`);
+        return true;
+      } catch {
+        showToast('Clipboard unavailable — please copy manually');
+        return false;
+      }
+    },
+    [showToast]
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F7F7FA] text-[#0A0A0D] dark:bg-black dark:text-[#F0F0FA]">

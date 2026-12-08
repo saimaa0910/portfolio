@@ -33,7 +33,7 @@ function ProjectCard({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] opacity-60">
-              PROJECT 0{index + 1} // {project.badge}
+              PROJECT {String(index + 1).padStart(2, '0')} // {project.badge}
             </span>
             <span className="border border-black/20 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] opacity-70 dark:border-[#F0F0FA]/25">
               {project.clientDomain}
@@ -118,8 +118,8 @@ function ProjectCard({
               <div className="mb-5 space-y-2">
                 <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] opacity-65">
                   <span>
-                    PIPELINE FLOW // STAGE 0{focusedStage + 1} OF 0
-                    {project.architectureStages.length}
+                    PIPELINE FLOW // STAGE {String(focusedStage + 1).padStart(2, '0')} OF{' '}
+                    {String(project.architectureStages.length).padStart(2, '0')}
                   </span>
                   <span>SELECT STAGE TO INSPECT</span>
                 </div>
@@ -268,7 +268,7 @@ function ProjectCard({
               <a
                 href={project.liveUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="spacex-pill-sm w-fit shrink-0"
               >
                 <span>LIVE SITE</span>
@@ -279,7 +279,7 @@ function ProjectCard({
               <a
                 href={project.repoUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="spacex-pill-sm w-fit shrink-0"
               >
                 <Github className="h-3 w-3" />
@@ -394,7 +394,7 @@ export function ProjectsSection({
           <a
             href={PROFILE.github}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="spacex-pill-btn shrink-0"
           >
             <Github className="h-4 w-4" />

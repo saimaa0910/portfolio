@@ -122,14 +122,18 @@ export const GOOGLE_FORM_CONFIG = {
   },
 };
 
-export const isGoogleFormConfigured = (): boolean =>
-  Boolean(
-    GOOGLE_FORM_CONFIG.formActionUrl &&
-      GOOGLE_FORM_CONFIG.entries.name &&
-      GOOGLE_FORM_CONFIG.entries.email &&
-      GOOGLE_FORM_CONFIG.entries.subject &&
-      GOOGLE_FORM_CONFIG.entries.message
-  );
+const GOOGLE_FORM_URL_PATTERN =
+  /^https:\/\/docs\.google\.com\/forms\/d\/e\/[A-Za-z0-9_-]+\/formResponse$/;
+const GOOGLE_FORM_ENTRY_PATTERN = /^entry\.\d+$/;
+
+export const isValidGoogleFormConfig = (config: typeof GOOGLE_FORM_CONFIG): boolean =>
+  GOOGLE_FORM_URL_PATTERN.test(config.formActionUrl) &&
+  GOOGLE_FORM_ENTRY_PATTERN.test(config.entries.name) &&
+  GOOGLE_FORM_ENTRY_PATTERN.test(config.entries.email) &&
+  GOOGLE_FORM_ENTRY_PATTERN.test(config.entries.subject) &&
+  GOOGLE_FORM_ENTRY_PATTERN.test(config.entries.message);
+
+export const isGoogleFormConfigured = (): boolean => isValidGoogleFormConfig(GOOGLE_FORM_CONFIG);
 
 export const FREELANCE_SERVICES = [
   {

@@ -7,8 +7,12 @@ const STORAGE_KEY = 'portfolio-theme-v2';
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window === 'undefined') return 'light';
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored === 'dark' || stored === 'light' ? stored : 'light';
+    try {
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      return stored === 'dark' || stored === 'light' ? stored : 'light';
+    } catch {
+      return 'light';
+    }
   });
 
   useEffect(() => {

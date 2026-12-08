@@ -11,7 +11,7 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   FREELANCE_SERVICES,
   GOOGLE_FORM_CONFIG,
@@ -25,9 +25,13 @@ const SUBJECT_PRESETS = [
   'Data Engineering Role',
 ];
 
+function stripLineBreaks(value: string): string {
+  return value.replace(/\r|\n/g, ' ').trim();
+}
+
 interface ContactSectionProps {
   initialSubject?: string;
-  onCopyToast: (value: string, label: string) => void;
+  onCopyToast: (value: string, label: string) => Promise<boolean> | boolean;
 }
 
 export function ContactSection({ initialSubject, onCopyToast }: ContactSectionProps) {
@@ -40,6 +44,7 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
     'idle'
   );
   const [formError, setFormError] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   const googleFormReady = isGoogleFormConfigured();
 
@@ -49,20 +54,38 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
     }
   }, [initialSubject]);
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
   const copyValue = async (
     text: string,
     field: 'email' | 'phone' | 'draft',
     label: string
   ) => {
-    await onCopyToast(text, label);
+    const copied = await onCopyToast(text, label);
+    if (!copied) return;
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
     setCopiedField(field);
-    setTimeout(() => setCopiedField(null), 2000);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedField(null);
+      copyTimerRef.current = null;
+    }, 2000);
   };
 
   const buildMailtoHref = () => {
+    const safeName = stripLineBreaks(senderName);
+    const safeEmail = stripLineBreaks(senderEmail);
+    const safeSubject = stripLineBreaks(subject) || 'Engineering Inquiry';
     const formattedBody = [
-      senderName.trim() ? `From: ${senderName.trim()}` : '',
-      senderEmail.trim() ? `Reply Email: ${senderEmail.trim()}` : '',
+      safeName ? `From: ${safeName}` : '',
+      safeEmail ? `Reply Email: ${safeEmail}` : '',
       '',
       message.trim() ||
         'Hi Sai Mukhesh, I came across your portfolio and would like to discuss a project or engineering opportunity.',
@@ -71,7 +94,7 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
       .join('\n');
 
     return `mailto:${PROFILE.email}?subject=${encodeURIComponent(
-      subject.trim() || 'Engineering Inquiry'
+      safeSubject
     )}&body=${encodeURIComponent(formattedBody)}`;
   };
 
@@ -81,11 +104,12 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
 
   const handleSubmitInquiry = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitState === 'submitting') return;
     setFormError(null);
 
-    const trimmedName = senderName.trim();
-    const trimmedEmail = senderEmail.trim();
-    const trimmedSubject = subject.trim() || 'Engineering Inquiry';
+    const trimmedName = stripLineBreaks(senderName);
+    const trimmedEmail = stripLineBreaks(senderEmail);
+    const trimmedSubject = stripLineBreaks(subject) || 'Engineering Inquiry';
     const trimmedMessage = message.trim();
 
     if (!trimmedName) {
@@ -265,7 +289,7 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
             <a
               href={PROFILE.resumeUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="spacex-surface spacex-card-hover flex items-center justify-between gap-3 p-5 transition-colors hover:border-black dark:hover:border-[#F0F0FA]"
             >
               <div className="flex items-center gap-3">
@@ -286,7 +310,7 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
               <a
                 href={PROFILE.linkedin}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="spacex-pill-sm py-3"
               >
                 <Linkedin className="h-3.5 w-3.5" />
@@ -296,7 +320,7 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
               <a
                 href={PROFILE.github}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="spacex-pill-sm py-3"
               >
                 <Github className="h-3.5 w-3.5" />
@@ -357,6 +381,7 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
                   <input
                     id="contact-name"
                     type="text"
+                    maxLength={120}
                     value={senderName}
                     onChange={(e) => {
                       setSenderName(e.target.value);
@@ -377,6 +402,7 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
                   <input
                     id="contact-email"
                     type="email"
+                    maxLength={160}
                     value={senderEmail}
                     onChange={(e) => {
                       setSenderEmail(e.target.value);
@@ -398,6 +424,7 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
                 <input
                   id="contact-subject"
                   type="text"
+                  maxLength={180}
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   className="ai-input-shell mt-1.5 w-full border border-black/20 bg-[#F7F7FA] px-3.5 py-2.5 font-mono text-xs placeholder:opacity-50 focus:border-black focus:outline-none dark:border-[#F0F0FA]/20 dark:bg-black dark:focus:border-[#F0F0FA]"
@@ -414,6 +441,7 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
                 <textarea
                   id="contact-message"
                   rows={5}
+                  maxLength={3000}
                   value={message}
                   onChange={(e) => {
                     setMessage(e.target.value);

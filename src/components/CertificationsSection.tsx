@@ -72,7 +72,7 @@ export function CertificationsSection() {
               TOTAL CREDENTIALS
             </div>
             <div className="mt-1 font-display text-2xl font-bold uppercase">
-              0{CERTIFICATIONS.length} ACTIVE
+              {String(CERTIFICATIONS.length).padStart(2, '0')} ACTIVE
             </div>
           </div>
           <div className="p-5">
@@ -80,7 +80,7 @@ export function CertificationsSection() {
               ONLINE VERIFICATION
             </div>
             <div className="mt-1 font-display text-2xl font-bold uppercase">
-              0{verifiableCount} DIRECT LINKS
+              {String(verifiableCount).padStart(2, '0')} DIRECT LINKS
             </div>
           </div>
         </div>
@@ -94,7 +94,7 @@ export function CertificationsSection() {
             >
               <div>
                 <div className="flex items-center justify-between border-b border-black/10 pb-3 font-mono text-[11px] uppercase tracking-[0.16em] opacity-65 dark:border-[#F0F0FA]/10">
-                  <span>0{idx + 1} // {cert.tier}</span>
+                  <span>{String(idx + 1).padStart(2, '0')} // {cert.tier}</span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     <span>VERIFIED</span>
@@ -132,7 +132,7 @@ export function CertificationsSection() {
                   <a
                     href={cert.verifyUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="spacex-pill-sm group w-full"
                   >
                     <span>VERIFY CREDENTIAL</span>

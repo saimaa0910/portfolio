@@ -218,21 +218,23 @@ export function SkillsSection({ onNavigate }: SkillsSectionProps) {
           }))
           .filter((layer) => layer.tools.length > 0);
 
-        const filteredItems = group.items.filter((item) =>
+        const directItemMatches = group.items.filter((item) =>
           item.toLowerCase().includes(normalizedQuery)
         );
+        const layerToolMatches = filteredLayers.flatMap((layer) => layer.tools);
+        const filteredItems = Array.from(new Set([...directItemMatches, ...layerToolMatches]));
 
         const categoryMatches =
           group.category.toLowerCase().includes(normalizedQuery) ||
           group.description.toLowerCase().includes(normalizedQuery);
 
         if (categoryMatches) return group;
-        if (filteredLayers.length === 0) return null;
+        if (filteredLayers.length === 0 && filteredItems.length === 0) return null;
 
         return {
           ...group,
           items: filteredItems,
-          layers: filteredLayers,
+          layers: filteredLayers.length > 0 ? filteredLayers : group.layers,
         };
       })
       .filter((g): g is SkillGroup => g !== null);
@@ -272,7 +274,10 @@ export function SkillsSection({ onNavigate }: SkillsSectionProps) {
                   id="skill-search"
                   type="text"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSelectedTool(null);
+                  }}
                   placeholder="SEARCH STACK..."
                   className="w-full rounded-full bg-transparent py-2.5 pr-9 pl-9 font-mono text-[11px] uppercase tracking-[0.08em] placeholder:opacity-50 focus:outline-none"
                 />
@@ -443,6 +448,7 @@ export function SkillsSection({ onNavigate }: SkillsSectionProps) {
               onClick={() => {
                 setSearchQuery('');
                 setSelectedCategory('all');
+                setSelectedTool(null);
               }}
               className="spacex-pill-sm mt-5"
             >

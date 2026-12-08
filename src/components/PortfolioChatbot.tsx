@@ -30,7 +30,7 @@ interface PortfolioChatbotProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onNavigate: (tab: TabId, inquirySubject?: string) => void;
-  onCopyToast: (value: string, label: string) => void;
+  onCopyToast: (value: string, label: string) => Promise<boolean> | boolean;
 }
 
 interface WordUnit {
@@ -227,13 +227,25 @@ function StreamedFormattedMessage({
   );
 }
 
+function isValidStoredMessage(item: unknown): item is Message {
+  if (!item || typeof item !== 'object') return false;
+  const candidate = item as Partial<Message>;
+  return (
+    typeof candidate.id === 'string' &&
+    (candidate.sender === 'assistant' || candidate.sender === 'user') &&
+    typeof candidate.text === 'string'
+  );
+}
+
 function loadInitialMessages(): Message[] {
   if (typeof window === 'undefined') return [WELCOME_MESSAGE];
   try {
     const raw = window.sessionStorage.getItem(SESSION_KEY);
     if (!raw) return [WELCOME_MESSAGE];
-    const parsed = JSON.parse(raw) as Message[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : [WELCOME_MESSAGE];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [WELCOME_MESSAGE];
+    const valid = parsed.filter(isValidStoredMessage);
+    return valid.length > 0 ? valid : [WELCOME_MESSAGE];
   } catch {
     return [WELCOME_MESSAGE];
   }
@@ -280,9 +292,9 @@ export function PortfolioChatbot({
   }, [open, inputFocused, input]);
 
   useEffect(() => {
-    if (open) {
-      window.setTimeout(() => inputRef.current?.focus(), 80);
-    }
+    if (!open) return;
+    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 80);
+    return () => window.clearTimeout(focusTimer);
   }, [open]);
 
   useEffect(() => {
@@ -305,10 +317,22 @@ export function PortfolioChatbot({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onOpenChange]);
 
+  const clearActiveTimers = () => {
+    if (thinkTimerRef.current !== null) {
+      window.clearTimeout(thinkTimerRef.current);
+      thinkTimerRef.current = null;
+    }
+    if (streamTimerRef.current !== null) {
+      window.clearInterval(streamTimerRef.current);
+      streamTimerRef.current = null;
+    }
+  };
+
   const sendQuestion = (questionText: string) => {
     const trimmed = questionText.trim();
     if (!trimmed || isThinking || isStreaming) return;
 
+    clearActiveTimers();
     const userTurns = messages.filter((m) => m.sender === 'user').length + 1;
 
     const userMessage: Message = {
@@ -364,10 +388,10 @@ export function PortfolioChatbot({
   };
 
   const handleReset = () => {
-    if (thinkTimerRef.current !== null) window.clearTimeout(thinkTimerRef.current);
-    if (streamTimerRef.current !== null) window.clearInterval(streamTimerRef.current);
+    clearActiveTimers();
     setIsThinking(false);
     setIsStreaming(false);
+    setStreamedWords(0);
     setMessages([WELCOME_MESSAGE]);
     try {
       window.sessionStorage.removeItem(SESSION_KEY);
@@ -378,11 +402,18 @@ export function PortfolioChatbot({
 
   const handleActionClick = (action: ChatAction) => {
     if (action.copyValue && action.copyLabel) {
-      onCopyToast(action.copyValue, action.copyLabel);
+      void onCopyToast(action.copyValue, action.copyLabel);
       return;
     }
     if (action.externalUrl) {
-      window.open(action.externalUrl, '_blank', 'noopener,noreferrer');
+      try {
+        const safeUrl = new URL(action.externalUrl);
+        if (safeUrl.protocol === 'https:') {
+          window.open(safeUrl.toString(), '_blank', 'noopener,noreferrer');
+        }
+      } catch {
+        // Ignore invalid URLs
+      }
       return;
     }
     if (action.tab) {
