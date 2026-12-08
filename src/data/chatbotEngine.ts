@@ -671,7 +671,9 @@ export function generatePortfolioReply(
   }
 
   if (
-    /\b(need|want|looking|build|create|develop)\b/.test(rawQuery.toLowerCase()) &&
+    /\b(i need|we need|i want|we want|looking for|for my|for our|build me|build us|hire)\b/.test(
+      rawQuery.toLowerCase()
+    ) &&
     /\b(website|web app|full stack|pipeline|databricks|power bi)\b/.test(normalized.cleanText)
   ) {
     return {
@@ -684,10 +686,11 @@ export function generatePortfolioReply(
   }
 
   if (
-    /^(tell me more|more details|details|explain|elaborate|go deeper|what else|more|continue|why)\b/.test(
+    (/^(tell me more|more details|details|explain|elaborate|go deeper|what else|more|continue|why)\b/.test(
       normalized.cleanText
-    ) ||
-    (/\b(it|that|those|them)\b/.test(normalized.cleanText) && normalized.tokens.length <= 4)
+    ) &&
+      normalized.tokens.length <= 2) ||
+    (/\b(it|that|those|them)\b/.test(normalized.cleanText) && normalized.tokens.length <= 2)
   ) {
     return TOPIC_EXPANSIONS[lastTopic](turnCount, isBrief);
   }

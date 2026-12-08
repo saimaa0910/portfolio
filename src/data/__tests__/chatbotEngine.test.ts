@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { generatePortfolioReply, INITIAL_SUGGESTIONS } from '../chatbotEngine';
-import { isGoogleFormConfigured, PROFILE, PROJECTS, SKILL_GROUPS } from '../portfolio';
+import {
+  GOOGLE_FORM_CONFIG,
+  isGoogleFormConfigured,
+  PROFILE,
+  PROJECTS,
+  SKILL_GROUPS,
+} from '../portfolio';
 
 describe('portfolio data integrity', () => {
   it('exposes valid profile and Google Drive resume URL', () => {
@@ -43,8 +49,12 @@ describe('portfolio data integrity', () => {
     }
   });
 
-  it('reports Google Form as unconfigured when env variables are absent', () => {
-    expect(isGoogleFormConfigured()).toBe(false);
+  it('configures a valid Google Form formResponse endpoint and entry keys', () => {
+    expect(isGoogleFormConfigured()).toBe(true);
+    expect(GOOGLE_FORM_CONFIG.formActionUrl).toMatch(/\/formResponse$/);
+    expect(Object.values(GOOGLE_FORM_CONFIG.entries).every((k) => /^entry\.\d+$/.test(k))).toBe(
+      true
+    );
   });
 });
 

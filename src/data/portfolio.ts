@@ -111,12 +111,14 @@ export const PROFILE = {
  * to generate your Form and copy its formResponse URL + entry IDs here.
  */
 export const GOOGLE_FORM_CONFIG = {
-  formActionUrl: import.meta.env.VITE_GOOGLE_FORM_URL || '',
+  formActionUrl:
+    import.meta.env.VITE_GOOGLE_FORM_URL ||
+    'https://docs.google.com/forms/d/e/1FAIpQLSdK02F2tEvT9Psh8Iy02gm0xY03atoUf_bQQJnbox2xUoH49Q/formResponse',
   entries: {
-    name: import.meta.env.VITE_GOOGLE_FORM_ENTRY_NAME || '',
-    email: import.meta.env.VITE_GOOGLE_FORM_ENTRY_EMAIL || '',
-    subject: import.meta.env.VITE_GOOGLE_FORM_ENTRY_SUBJECT || '',
-    message: import.meta.env.VITE_GOOGLE_FORM_ENTRY_MESSAGE || '',
+    name: import.meta.env.VITE_GOOGLE_FORM_ENTRY_NAME || 'entry.740602017',
+    email: import.meta.env.VITE_GOOGLE_FORM_ENTRY_EMAIL || 'entry.748075175',
+    subject: import.meta.env.VITE_GOOGLE_FORM_ENTRY_SUBJECT || 'entry.1608141127',
+    message: import.meta.env.VITE_GOOGLE_FORM_ENTRY_MESSAGE || 'entry.661386218',
   },
 };
 

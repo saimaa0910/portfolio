@@ -112,17 +112,19 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
     setSubmitState('submitting');
 
     try {
-      const formData = new FormData();
-      formData.append(GOOGLE_FORM_CONFIG.entries.name, trimmedName);
-      formData.append(GOOGLE_FORM_CONFIG.entries.email, trimmedEmail);
-      formData.append(GOOGLE_FORM_CONFIG.entries.subject, trimmedSubject);
-      formData.append(GOOGLE_FORM_CONFIG.entries.message, trimmedMessage);
+      const payload = new URLSearchParams();
+      payload.append(GOOGLE_FORM_CONFIG.entries.name, trimmedName);
+      payload.append(GOOGLE_FORM_CONFIG.entries.email, trimmedEmail);
+      payload.append(GOOGLE_FORM_CONFIG.entries.subject, trimmedSubject);
+      payload.append(GOOGLE_FORM_CONFIG.entries.message, trimmedMessage);
+      payload.append('fvv', '1');
+      payload.append('pageHistory', '0');
 
       // Google Forms formResponse does not return CORS headers; no-cors delivers the POST cleanly.
       await fetch(GOOGLE_FORM_CONFIG.formActionUrl, {
         method: 'POST',
         mode: 'no-cors',
-        body: formData,
+        body: payload,
       });
 
       setSubmitState('submitted');
@@ -312,7 +314,7 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
                   SEND A MESSAGE
                 </p>
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] opacity-60">
-                  {googleFormReady ? 'GOOGLE FORM CONNECTED · ' : ''}
+                  {googleFormReady ? 'DIRECT INQUIRY · ' : ''}
                   {message.trim().length > 0 ? `${message.trim().length} CHARS` : 'DRAFT READY'}
                 </span>
               </div>
@@ -322,7 +324,7 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
               </h2>
               <p className="mt-1.5 text-xs opacity-70 sm:text-sm">
                 {googleFormReady
-                  ? 'Submit directly below to log your inquiry, or open a draft in your email client.'
+                  ? `Submit your inquiry directly below, or open a draft for ${PROFILE.email} in your email client.`
                   : `Fill out the form below to prepare an email draft for ${PROFILE.email}, or connect a Google Form via scripts/create-contact-google-form.gs.`}
               </p>
 
@@ -439,7 +441,7 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
                 >
                   <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <span>
-                    Response received and submitted to Sai Mukhesh&apos;s Google Form tracker.
+                    Thank you! Your inquiry has been received — Sai Mukhesh will follow up via email.
                   </span>
                 </div>
               )}
@@ -463,7 +465,7 @@ export function ContactSection({ initialSubject, onCopyToast }: ContactSectionPr
                   <Send className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   <span>
                     {submitState === 'submitting'
-                      ? 'STORING INQUIRY...'
+                      ? 'SENDING INQUIRY...'
                       : googleFormReady
                         ? 'SEND INQUIRY'
                         : 'SEND VIA EMAIL CLIENT'}
